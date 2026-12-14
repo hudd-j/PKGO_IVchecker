@@ -1,888 +1,1610 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>IV Check</title>
-    
-    <!-- 全螢幕 Web App 設定 -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="IV Check">
-    <meta name="mobile-web-app-capable" content="yes">
-    
-    <!-- 配合深淺色模式嘅頂部狀態列顏色 -->
-    <meta name="theme-color" content="#d1d1d6" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-    
-    <!-- 1. 給一般瀏覽器分頁的 Favicon -->
-    <link rel="icon" media="(prefers-color-scheme: light)" href="icon-light.png">
-    <link rel="icon" media="(prefers-color-scheme: dark)" href="icon-dark.png">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Ctext x='12' y='75' font-family='Arial, sans-serif' font-size='70' font-weight='bold' fill='%23000000' letter-spacing='-2'%3EIV%3C/text%3E%3Ccircle cx='82' cy='70' r='11' fill='%23F15A24'/%3E%3C/svg%3E">
-    
-    <!-- 2. 給 iOS 儲存至主畫面用的 App Icon -->
-    <link rel="apple-touch-icon" id="apple-icon" href="icon-light.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IV Check</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IV Check">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" id="theme-color" content="#d1d1d6">
+<!-- Self-contained icons, no external files. One favicon link only, synced
+     by script to the effective in-page theme (manual Light/Dark wins over
+     the OS scheme; Auto follows it). The apple-touch-icon is a 180x180 PNG
+     (iOS ignores SVG there), likewise swapped with the theme. Light variants
+     are the markup defaults; dark variants live in the script below. -->
+<link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20300%22%3E%3Cg%20id%3D%22Layer_1%22%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3Cg%20id%3D%22Layer_2%22%3E%3Cpath%20d%3D%22M38.26%2C75.16h38.95v145.85h-38.95V75.16Z%22%2F%3E%3Cpath%20d%3D%22M86.33%2C75.16h45.79l29.63%2C68.58%2C29.21-68.58h45.79l-72.51%2C149.58h-5.18L86.33%2C75.16Z%22%2F%3E%3Ccircle%20cx%3D%22236.74%22%20cy%3D%22221.02%22%20r%3D%2225%22%20fill%3D%22%23f15a24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" id="apple-icon" type="image/png" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAP9ElEQVR4nO2de2xdR53HfzNzz73n5tE2vY15arsiIalBiGCEFmhYxdbCiodoI/6wZRIqlCgSOIEiq4RY2roqouofeax2G2jStNpsgqo2DnGFCOyjdkKibZdCEBRwEnD6SkvtmqTEub7Xvmdm+GN8T25bj+tz53d9z7n+fRRFsiXPmXPmO98zv3n8DtNaA0HMBK93BYj4QuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwQuIgrJA4CCskDsIKiYOwkkIpBSsNMmOsFsXOcokakdyav+GKlN6asIHgHEEQjI+PM1a9zszfZrNZ3/fDXxaLxUKh4FLsmy4BAEuXLuWc17oLaq2VUuPj44BkITM+n3nASRxSSiHEU089ddttt7m0ohBCSrl9+/bt27cHQcA555xfvHhx7dq1pVIJ5fkKIYIgaG9vf/DBB0213cucEVN4V1fXY489lkqlpJTuZTLGPM87ffr0ypUrlVKcz9dIUTsQBIHW+sknn0Spyd133621NmowJXd2dqKUHOJ53vDwsNZaSuly4zZMscPDw57n4da8s7MzfCzzBoIGGWOMMSEEqxbP80wJlWUCQG9vr+/7QgjzLnDE87xSqXTw4EGozYAxLPbgwYOlUsnclCOccyGE7/u9vb0w72NSHIPCkuq1anEupVy1alV7e7uUkjHmXngQBACwb9++fD7POdfY+tBac87z+fy+ffsAAKWXM8aklO3t7atWrZJSzt8LBQDiPM9hBLFjx45MJmMek2OBWmshxMjIyNGjRxljSimUeoYopRhjfX19IyMjQgh38ZknkMlkduzYgfIEohJfcXDOlVKrV6/u6OjAGoWZBrv//vvNsNe9wEpM4z3wwANYBZon0NHRsXr16nkdh4YVmOfrRSI0j3Q6bfqlY4HmEZ89e/bkyZMAgBJKGIznnzhx4syZM+ad6Fig8bZ0Ol0v24CYiyM0DzNWR+k6RnC7d++uxePev38/Vhc3o6LOzs562QbEXBwGrXVXVxcghRjGgQYHB4eGhoz4UMoUQgwPDx87dswMId3LNDfb1dWFPnCeO3EXhxnZtbS0rFu3zrSBY4FmWFooFB5++GGsYakp5PDhw8ViEWUoKoRQSq1bt66lpcVU2L2SVRB3cUA5RDSBPko3MrHxoUOHxsbG3NvSNF6xWDx06BCUheKIqVJvb28tQu65kwBxhN0I0Tw456Ojo0888YT7W8BI7dixY8PDw6aqjtVDv9+qSYA4oKInAZJ5mPH/zp07C4WCo3mYgcv+/fvdaxXWDVBvtmqSIQ70zhTGtIODgy4jDxPBnjlz5sSJEygRbHxsA5IiDqhNf2KM7d69230WYe/evYC08BEf24AEiSPsUm1tbSgDeNPLT548OTQ0VJ15hPPxR44cQQl8zAuura0tDrYBCRIHlHtSd3c3Vpcymzz27NnDqtqMYtSAu5Knte7u7oYY2AYkSxymAVpbW7EmDU2g0d/fPzo6GrV1TchTLBax9gCE08Gtra1Y08GuVap3BSJgrDubzfb09CCu046NjR0+fDhqTBtGsBcuXECJYI179fT0ZLNZlIUkd5IkDih3r/b2dizzMM1w4MCBqDEtbgQb2kZ7e3u9VlLeSiwqMXfCLQ5Y5mFaYmhoKFJMix7BhraBtXkFhYSJA2pgHgDAGNu1a1dUM8eKYONpG5BEcaCbhxk9DAwMzHErBnoEG0/bgCSKAyrMo7m5GaWrmfYwTvC24Eaw5l6am5vjZhuQUHGY/prJZDZv3owS9ZkXypEjR952+2ctIlit9ebNmzOZTEyClJBEigPKk4kbNmzI5XLmveBSmn7jxvFZ3hS4EayJn3O53IYNG+q4b8NGUsVhzKOpqWnbtm0o5qHLR06KxeIsLwv0CFZrvW3btqamprjZBiRXHFB+slu3bs3lcu5P1qxlXLhwYZatfrgRrNF3LpfbunVrTKZE30TsKjR3woeLZR4G4wqzlIYYwRrbQBF3TYh6BqsSc6hrYGAAZn2ab0sqlQKAe+65R5fPys4RpZRSamxsLJfLmfODjk/D3MXg4KB+y8FUpZTW+pVXXlm8eLH7tUwJuVxubGzM3IVLQ9SIBDsH1MA8TAkzDinMS+TRRx/N5/PuO08TYBuQcOfQFebR1NSE1aF933/TYXxzlYmJiebmZsebDa/S1NQUZ9vQSXcOqIgGN27cqJ2jQW2Zxqg87eIewRrj2bhxI0ocXjsSLw4oW/SmTZtQ5pFmnABFPCcXzuBt2rRJxzJICYlvzeZOOAONcuRal5dO+vr6TEMawQ0NDaGcsA2PR2PN/deO+NYsEuj5GqB8Xt7ogzG2Z8+eIAgcX1t1z6oQiQYRB26+hnCya2BggDEmhBgdHe3v73c/AVX3rAqRiHXlIoFrHsYwdu3aZSILlLOTybINaCRx4JpHGJ6cPXtWKfXQQw+5b91Ilm1AI4kDKszD933HsEWXD+P39fU988wz586dc8zXYLTl+35SbAMaTByheaxfv959zsMMLx555JE777yzuoMtlZhX0vr165NiG9Bg4jBorbds2QLO2RCMGp577rmnn35aa+1YmvnzLVu2OIpsPmk0cZgOingQ2SQDda9VeDza3dLmjUYTB2CfRXb3DPQqzRsNKI5YZTGIYX3mTgOKA2LWU2NVmUg0pjji01njU5MqaExxQGz6a0yqUR0NK444BAjoodM807DigHhMLWBNutSFRhZHfSclcadr60IjiyNczsA6ch316lrrnp4e94WeetHI4oDa5GuY+3VjmFUhEoms9NxBz9cQ6boxzKoQiQYXB9TDPBrDNmAhiGP+zaMxbAMWgjigBsle3vZa8UzGEpUEV33uoCd7mYU4J2OJyoIQB2Ane7ER82QsUVko4kBP9jIjMU/GEpWFIg7ATvbyVuKfjCUqib+BuVOjZC8hyciqEIUFJA6opXk0nm3AQhNH7cyj8WwDFpo4oMI8EMeM4Wi3kWwDFqA4cJO9GJKSjCUqC04cgJ3sJUHJWKLSOHcyd3CTvSQoGUtUGudOIoGVryFxWRUisUDFgZWvIXFZFSLRUDcTCXfzmA/b0BqUBClBBtP/lAStAOZjy/TCFYe7edTQNowmtAbGgAsQAkRq+h8XwDgAK6ukhqRqWnrMCc3j8ccfLxaLkZJwsPKnKvFtQ0ngApgAADX2shp5Qb30R331MjAOKU/8/Qd57l383e8DLgAAlALGoDZjnQUtDvPlA/Mp1+PHjwsh5p4Pzvyt+citlBJndd5Ikwt95S+lX/xX6edH5Ytn9fjrIEugFDAAYJDymL+Yv+Nm7xOf9279In/3CgAApaAGw50FLQ6D1rq7u/v48eORzj5p7M9jhw089bODk33/qsZehpTH0j5btASgwhu0AqXkxfPyh89O9u9N/9OXMx13seySab9BZeGOOQzVfT4+PGvZ1taGM82qJHCuX39t4r6vFB68S199nV2XY9klwAQoBapyQKoAgKWz7LobAdhk//fz3/mCPH8GuADnL5i+iYUuDqjqrDPy8WglgQv53O+ufvuzpWf+m12Xg5RX1oGlcK1ABgDArr9J/vlC/l/WTw0+DkKYX2JB4oicJQE5q4JSwIV86Xz+3g51eYQtXQYygLkLTgYsswiEV/i3b5RO9YNIgULzDxIHQEQnwLQNrQG0LuYLD3xTX7nEskuq6fpKghDMX1TY92350jngApAObZM4AKKYAbJtaAVcTD62Uw79gi25ofqXglLgZXThavEHd0FQAoAI3mOHxDFN6Aezf0fYrLvi2IaSwHnwh/+f/PFD7Pqbphu1amTAltwQ/O7/Jn9yADhHMQ8SxzShJbS0tNgCEBPatLS04CVjYVM/OQCyBAyjIWTAskumfvYfujgBXLibB4njGsYJurq6ZneOrq4uQBhtKOBCvfp88OwptmgpTpShNWR8NfJi8Kv/AQbu5kHiuIZ5oXR2ds64VhKuxXR2diJs6lEKAIJfD+q//gWE51RUJRpAq+DpnwIAOE+pkziuYZZL0un0jEeuw+PR6XQaYfMpYwAgz/0Sxf+voRVL+/KF3+vJonvJCOIwn6txJw6bIWz5GvCzKjAOMlCvvQxCIK+/i5S6ckmPXwIAx5IR2qNUKkkpzf/VMTk5KaUsFArulXHElq8BOauC1sCYLubV6IsslUZ1Dg0ipa9eViPPT//ogNPCm3lGy5cvb21tdfkciVkOveWWW8Iy60hoHvfdd9/58+dNSFKbZCysFkupAADAURbhnMRhHtOaNWvMd4dRqPvJ9HA3eU9Pzx133BEu4hvbMJ9/w7mS1iADhHHjDCVLlPDH9RszUP6mNUJVMD5Gj4K5nampqbVr1w4PDwPAihUrTp8+nU6nAcvbtIZg6mrPF9Xzf4DMItQ9XRq4WHz/cfGeFY77PBD2c8SnUbEwt5PJZE6dOmVGQtlsNpPJYF5Da/AyfPl75Z9+w3yGNiRlDEoldmOO5941/aMD9Q8QYovW2vf9ZcuWLVu2zPd95DTIWgGAeN+HQEnMTX6M69KkeM9KlvGndxA6QOKwYiKUEGR3ZAwAUmvWgb8IcZEdGAMlxUdagXH3VxWJYzZYBchFcwFKiRUfTq36qC7kcXb4MQbBFLthuXfrbdOXcKwjQp2I6tAaGEt/egMEUzhvFp7S+SveJ77Ab1iO8rYicdQPIUAp71O3e//wOT1+CYRbcMA5TE7wd97sd9w1feDFGRJHXWEAjPmbv8uXvQNKkw5hJwNgujTpb/4eu/4m0AplDwCJo64wDkrxpr/zv7ZTF/OgdTX6YAxSKX15JPOlb3gf+2eQaGcUSBz1hguQ0vvYZ7Lf/Hc9MQ6lyWjvFy4AQF96NXP71/0v7wApQaC1KcIMKYGAksBF8Ozpwt5vqVdfYEtvnN6tM0vrcA6M64krzEv7X7k7/dmvoh+NJHHEBiWBC/36a4X/vLd08igoyfwlkPKAsTdIxPyopC5OQDCV+uAn/U33ihUfxhpnVELiiBPlI43Bb0+Vfv6j0q/+V/91DGQAXFzzAxkA5yy7NPWBj3v/uN679XYQohZnIYHEETu0BtDGA9SlV+Uff61eOq8unlfjlxkXkPLEzR/g77xZrFzD3/v+8p/ge4aBxBFLzEHI2c1Aa9Bm0bVWq54kjhhjml9rYBxYecufLo86a+MWlZA4CCs0z0FYIXEQVkgchBUSB2GFxEFYIXEQVkgchBUSB2GFxEFYIXEQVkgchBUSB2GFxEFYIXEQVkgchBUSB2GFxEFYIXEQVkgchBUSB2GFxEFYIXEQVkgchBUSB2GFxEFYIXEQVkgchBUSB2GFxEFY+RuSGfEobOLA1wAAAABJRU5ErkJggg==">
+<script>
+/* Apply the saved theme (and language tag) before first paint so dark-mode
+   users never see a light flash. Storage access is guarded: private mode /
+   sandboxed iframes may throw. */
+(function () {
+  var theme = 'auto', lang = null;
+  try {
+    theme = localStorage.getItem('ivCheckTheme') || 'auto';
+    lang = localStorage.getItem('ivCheckLang');
+  } catch (e) { /* storage unavailable: fall back to auto-detect */ }
+  if (theme !== 'light' && theme !== 'dark' && theme !== 'auto') theme = 'auto';
+  var isDark = theme === 'dark' ||
+    (theme === 'auto' && window.matchMedia &&
+     window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (isDark) document.documentElement.classList.add('dark-theme');
+  var meta = document.getElementById('theme-color');
+  if (meta) meta.setAttribute('content', isDark ? '#000000' : '#d1d1d6');
+  var favicon = document.getElementById('favicon');
+  var appleIcon = document.getElementById('apple-icon');
+  window.__ivIcons = {
+    faviconLight: favicon ? favicon.href : '',
+    faviconDark: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20300%22%3E%3Cg%20id%3D%22Layer_1%22%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%2F%3E%3C%2Fg%3E%3Cg%20id%3D%22Layer_2%22%3E%3Cpath%20d%3D%22M38.26%2C75.16h38.95v145.85h-38.95V75.16Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M86.33%2C75.16h45.79l29.63%2C68.58%2C29.21-68.58h45.79l-72.51%2C149.58h-5.18L86.33%2C75.16Z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22236.74%22%20cy%3D%22221.02%22%20r%3D%2225%22%20fill%3D%22%23f15a24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+    appleLight: appleIcon ? appleIcon.href : '',
+    appleDark: "data:image/png;base64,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"
+  };
+  if (favicon) favicon.href = isDark ? window.__ivIcons.faviconDark : window.__ivIcons.faviconLight;
+  if (appleIcon) appleIcon.href = isDark ? window.__ivIcons.appleDark : window.__ivIcons.appleLight;
+  if (lang) document.documentElement.lang = lang;
+  window.__ivThemePref = theme;
+})();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg-color: #d1d1d6;
+    --text-main: #000000;
+    --text-muted: #74747d;
+    --accent-color: #F15A24;
+    --accent-strong: #b23a08;
+    --card-bg: rgba(255,255,255,0.4);
+    --card-border: rgba(255,255,255,0.6);
+    --pill-bg: rgba(255,255,255,0.45);
+    --track-bg: rgba(255,255,255,0.4);
+    --ruler-color: rgba(0,0,0,0.15);
+    --thumb-bg: rgba(255,255,255,0.85);
+    --pill-active-bg: rgba(0,0,0,0.82);
+    --pill-active-text: #ffffff;
+    --highlight-bg: rgba(0,0,0,0.82);
+    --highlight-text: #ffffff;
+    --active-glass-shadow: 0 4px 12px rgba(0,0,0,0.15), inset 0 1px 1px rgba(255,255,255,0.2), inset 0 0 0 1px rgba(0,0,0,0.1);
+    --fill-high: rgba(0,0,0,0.7);
+    --fill-mid: rgba(0,0,0,0.4);
+    --fill-low: rgba(0,0,0,0.15);
+    --fill-max: var(--accent-color);
+    --glass-shadow: 0 16px 40px rgba(0,0,0,0.1);
+    --glass-highlight: inset 0 1px 1px rgba(255,255,255,0.8), inset 1px 0 2px rgba(255,255,255,0.4);
+    --liquid-gleam: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 100%);
+    --key-hover-bg: rgba(255,255,255,0.7);
+    --key-max-bg: rgba(241,90,36,0.14);
+    /* Copy action tint: one orange Liquid Glass treatment shared by all
+       three copy buttons, so the action row reads as actions, not as
+       more grey number keys. */
+    --copy-bg: linear-gradient(180deg, rgba(241,90,36,0.24), rgba(241,90,36,0.13));
+    --copy-hover-bg: linear-gradient(180deg, rgba(241,90,36,0.32), rgba(241,90,36,0.19));
+    --copy-border: rgba(241,90,36,0.55);
+    --copy-text: #933005;
+    --copy-glow: 0 6px 18px rgba(241,90,36,0.20);
+  }
+  :root.dark-theme {
+    color-scheme: dark;
+    --bg-color: #000000;
+    --text-main: #ffffff;
+    --text-muted: #9c9ca3;
+    --accent-color: #F15A24;
+    --accent-strong: #ff8a50;
+    --card-bg: rgba(30,30,30,0.5);
+    --card-border: rgba(255,255,255,0.1);
+    --pill-bg: rgba(50,50,50,0.4);
+    --track-bg: rgba(50,50,50,0.5);
+    --ruler-color: rgba(255,255,255,0.2);
+    --thumb-bg: rgba(70,70,70,0.9);
+    /* High-opacity white glass with dark text: keeps the frosted look while
+       holding readable contrast over the orange orbs. */
+    --pill-active-bg: rgba(255,255,255,0.88);
+    --pill-active-text: #111111;
+    --highlight-bg: rgba(255,255,255,0.88);
+    --highlight-text: #111111;
+    --active-glass-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.4), inset 0 0 0 1px rgba(255,255,255,0.15);
+    --fill-high: rgba(255,255,255,0.8);
+    --fill-mid: rgba(255,255,255,0.45);
+    --fill-low: rgba(255,255,255,0.2);
+    --fill-max: var(--accent-color);
+    --glass-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    --glass-highlight: inset 0 1px 1px rgba(255,255,255,0.15), inset 1px 0 2px rgba(255,255,255,0.05);
+    --liquid-gleam: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 100%);
+    --key-hover-bg: rgba(255,255,255,0.14);
+    --key-max-bg: rgba(241,90,36,0.22);
+    --copy-bg: linear-gradient(180deg, rgba(241,90,36,0.34), rgba(241,90,36,0.20));
+    --copy-hover-bg: linear-gradient(180deg, rgba(241,90,36,0.44), rgba(241,90,36,0.27));
+    --copy-border: rgba(255,138,80,0.65);
+    --copy-text: #ffc9a8;
+    --copy-glow: 0 6px 18px rgba(241,90,36,0.28);
+  }
 
-    <style>
-        /* ---------------------------------------------------
-           Liquid Glass 材質顏色變數
-           --------------------------------------------------- */
-        :root {
-            --bg-color: #d1d1d6;       
-            --text-main: #000000;      
-            --text-muted: #6e6e73;     
-            --accent-color: #F15A24;   
-            
-            /* Glassmorphism 材質 */
-            --card-bg: rgba(255, 255, 255, 0.4);        
-            --card-border: rgba(255, 255, 255, 0.6);
-            --pill-bg: rgba(255, 255, 255, 0.45);        
-            --track-bg: rgba(255, 255, 255, 0.4);       
-            --ruler-color: rgba(0,0,0,0.15); 
-            
-            /* 🔥 Active 狀態 (淺色模式)：深色半透玻璃 */
-            --pill-active-bg: rgba(0, 0, 0, 0.75);
-            --pill-active-text: #ffffff;
-            --highlight-bg: rgba(0, 0, 0, 0.75);
-            --highlight-text: #ffffff;
-            --active-glass-shadow: 0 4px 12px rgba(0,0,0,0.15), inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-            
-            /* 4級拉桿顏色 (淺色模式) */
-            --fill-high: rgba(0, 0, 0, 0.7);    
-            --fill-mid: rgba(0, 0, 0, 0.4);     
-            --fill-low: rgba(0, 0, 0, 0.15);    
-            --fill-max: var(--accent-color);    
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color); color: var(--text-main);
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; min-height: 100dvh;
+    margin: 0; transition: background-color 0.5s ease;
+    padding: 15px;
+    padding-bottom: max(15px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 
-            /* 液態發光與陰影特效 */
-            --glass-shadow: 0 16px 40px rgba(0,0,0,0.1);
-            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 1px 0 2px rgba(255, 255, 255, 0.4);
-            --liquid-gleam: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 100%);
-        }
+  /* Background orbs */
+  .bg-orbs { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(60px); background: var(--accent-color); }
+  .orb-1 { width: 60vw; height: 60vw; max-width: 400px; max-height: 400px; top: -10%; left: -10%; opacity: 0.45; animation: float1 6s ease-in-out infinite alternate; }
+  .orb-2 { width: 80vw; height: 80vw; max-width: 550px; max-height: 550px; bottom: -20%; right: -10%; opacity: 0.25; animation: float2 9s ease-in-out infinite alternate; }
+  .orb-3 { width: 40vw; height: 40vw; max-width: 250px; max-height: 250px; top: 40%; left: 20%; opacity: 0.35; animation: float3 4s ease-in-out infinite alternate; }
+  @keyframes float1 { from { transform: translate(0,0) scale(1); } to { transform: translate(100px,80px) scale(1.3); } }
+  @keyframes float2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-120px,-90px) scale(1.2); } }
+  @keyframes float3 { from { transform: translate(0,0) scale(1); } to { transform: translate(80px,-100px) scale(1.4); } }
 
-        :root.dark-theme {
-            --bg-color: #000000;
-            --text-main: #ffffff;
-            --text-muted: #8e8e93;
-            --accent-color: #F15A24;
-            
-            /* Dark Glassmorphism 材質 */
-            --card-bg: rgba(30, 30, 30, 0.5);
-            --card-border: rgba(255, 255, 255, 0.1);
-            --pill-bg: rgba(50, 50, 50, 0.4);
-            --track-bg: rgba(50, 50, 50, 0.5);
-            --ruler-color: rgba(255,255,255,0.2);
-            
-            /* 🔥 Active 狀態 (深色模式)：高透白色磨砂玻璃，帶 3D 邊緣反光 */
-            --pill-active-bg: rgba(255, 255, 255, 0.25);
-            --pill-active-text: #ffffff;
-            --highlight-bg: rgba(255, 255, 255, 0.25);
-            --highlight-text: #ffffff;
-            --active-glass-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
-            
-            /* 4級拉桿顏色 (深色模式) */
-            --fill-high: rgba(255, 255, 255, 0.8);  
-            --fill-mid: rgba(255, 255, 255, 0.45);  
-            --fill-low: rgba(255, 255, 255, 0.2);   
-            --fill-max: var(--accent-color);        
+  .app-container {
+    background: var(--card-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border); box-shadow: var(--glass-shadow), var(--glass-highlight);
+    width: 100%; max-width: 420px; border-radius: 36px; padding: 24px 20px 20px;
+    position: relative; transition: background-color 0.4s ease, border-color 0.4s ease;
+  }
 
-            --glass-shadow: 0 16px 40px rgba(0,0,0,0.5);
-            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.15), inset 1px 0 2px rgba(255, 255, 255, 0.05);
-            --liquid-gleam: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 100%);
-        }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .brand {
+    display: flex; align-items: center; cursor: pointer; background: none; border: none;
+    padding: 0; margin: 0; border-radius: 10px; min-width: 36px; min-height: 36px;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .brand svg { width: 36px; height: 36px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.3s; pointer-events: none; display: block; }
+  .brand:hover svg { transform: scale(1.05); }
+  .logo-dark { display: none !important; }
+  :root.dark-theme .logo-light { display: none !important; }
+  :root.dark-theme .logo-dark { display: block !important; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-            background-color: var(--bg-color); color: var(--text-main);
-            display: flex; justify-content: center; align-items: center;
-            min-height: 100vh; margin: 0; transition: background-color 0.5s ease;
-            padding: 15px; box-sizing: border-box;
-            -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
-        }
+  .top-controls { display: flex; gap: 6px; align-items: center; }
+  .icon-btn, .icon-btn-wrapper {
+    position: relative; width: 38px; height: 38px; display: flex; justify-content: center; align-items: center;
+    color: var(--text-muted); transition: color 0.3s, transform 0.1s; cursor: pointer;
+    background: none; border: none; border-radius: 12px; padding: 0;
+  }
+  .icon-btn:hover, .icon-btn-wrapper:hover { color: var(--text-main); }
+  .icon-btn:active, .icon-btn-wrapper:active { transform: scale(0.92); }
+  .icon-btn svg, .icon-btn-wrapper > svg { width: 20px; height: 20px; pointer-events: none; }
+  .icon-btn-wrapper select {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    /* Transparent paint (not opacity:0) so the control stays operable and
+       discoverable while the icon shows through. */
+    color: transparent; -webkit-text-fill-color: transparent;
+    background: transparent; border: none; border-radius: inherit; font-size: 16px;
+    cursor: pointer; appearance: none; -webkit-appearance: none; margin: 0;
+  }
+  .icon-btn-wrapper select option { color: initial; -webkit-text-fill-color: initial; }
+  /* Exactly one focus ring for the theme/language selectors: suppress the
+     transparent select's own outline (which stacked a second rounded square
+     over the wrapper's) and draw a single box-shadow ring on the wrapper, so
+     the ring always follows the wrapper's 12px radius. Keyboard-only via
+     :focus-visible, so tapping to pick Dark/a language leaves no ring. */
+  .icon-btn-wrapper select:focus,
+  .icon-btn-wrapper select:focus-visible { outline: none; }
+  .icon-btn-wrapper:has(> select:focus-visible) {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-color);
+    color: var(--text-main);
+  }
+  /* Same single-ring treatment for the copy and brand buttons, so no control
+     in the top bar can show a mismatched outline. */
+  .icon-btn:focus-visible, .brand:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-color);
+  }
+  .copy-check-icon { display: none; color: #248a3d; }
+  :root.dark-theme .copy-check-icon { color: #30d158; }
 
-        /* ---------------------------------------------------
-           背景有機折射光影 (Theme Color Orbs)
-           --------------------------------------------------- */
-        .bg-orbs {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            overflow: hidden; z-index: -1; pointer-events: none;
-        }
-        .orb {
-            position: absolute; border-radius: 50%; filter: blur(60px); 
-            background: var(--accent-color); 
-        }
-        
-        .orb-1 { 
-            width: 60vw; height: 60vw; max-width: 400px; max-height: 400px; 
-            top: -10%; left: -10%; opacity: 0.45; 
-            -webkit-animation: float1 6s ease-in-out infinite alternate;
-            animation: float1 6s ease-in-out infinite alternate;
-        }
-        
-        .orb-2 { 
-            width: 80vw; height: 80vw; max-width: 550px; max-height: 550px; 
-            bottom: -20%; right: -10%; opacity: 0.25; 
-            -webkit-animation: float2 9s ease-in-out infinite alternate;
-            animation: float2 9s ease-in-out infinite alternate;
-        }
-        
-        .orb-3 { 
-            width: 40vw; height: 40vw; max-width: 250px; max-height: 250px; 
-            top: 40%; left: 20%; opacity: 0.35; 
-            -webkit-animation: float3 4s ease-in-out infinite alternate;
-            animation: float3 4s ease-in-out infinite alternate;
-        }
+  /* Three copy pills (Copy / SP / Shiny), all in the same orange
+     Liquid Glass tint so the action row is clearly distinct from the
+     neutral grey number-pad keys. True pills (fully rounded ends),
+     content-sized and centred as a group rather than stretched edge to
+     edge, so widths follow their labels. Icon and label sit on one
+     horizontal line (icon left, text right, vertically centred, never
+     stacked); padding, icon, gap and the long shiny label scale down
+     with viewport width so Variocolor / Chromatique still fit on that
+     single line on a phone without wrapping or clipping. */
+  .copy-actions {
+    display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
+    gap: clamp(6px, 2vw, 10px);
+  }
+  .copy-action-btn {
+    flex: 0 1 auto; min-width: clamp(58px, 17vw, 72px); min-height: 46px;
+    padding: 6px clamp(10px, 3.5vw, 18px); margin: 0; cursor: pointer;
+    display: inline-flex; flex-direction: row; flex-wrap: nowrap;
+    align-items: center; justify-content: center; gap: clamp(4px, 1.4vw, 6px);
+    background: var(--copy-bg); color: var(--copy-text);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--copy-border); border-radius: 999px;
+    box-shadow: var(--copy-glow), var(--glass-highlight);
+    font-size: clamp(12px, 3.6vw, 13.5px); font-weight: 800; line-height: 1.15; text-align: center;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .copy-action-btn span { white-space: nowrap; }
+  .copy-action--shiny {
+    /* Scales down so icon + Chromatique stay on one line on a phone. */
+    font-size: clamp(10px, 3vw, 12.5px); letter-spacing: -0.2px;
+  }
+  .copy-action-btn svg {
+    width: clamp(14px, 4vw, 16px); height: clamp(14px, 4vw, 16px);
+    flex-shrink: 0; pointer-events: none;
+  }
+  @media (hover: hover) {
+    .copy-action-btn:hover { transform: translateY(-1px); background: var(--copy-hover-bg); }
+  }
+  .copy-action-btn:active { transform: scale(0.97); }
+  /* Single orange ring following the button radius. */
+  .copy-action-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-color); }
+  /* Brief success state on the pressed pill (icon swaps in place at the
+     same size, so no layout shift). */
+  .copy-action-btn.is-copied {
+    background: var(--pill-active-bg); color: var(--pill-active-text);
+    border-color: transparent; box-shadow: var(--active-glass-shadow);
+  }
+  .copy-action-btn.is-copied .copy-main-icon { display: none; }
+  .copy-action-btn.is-copied .copy-check-icon { display: block; }
 
-        :root.dark-theme .orb-1 { opacity: 0.45; }
-        :root.dark-theme .orb-2 { opacity: 0.25; }
-        :root.dark-theme .orb-3 { opacity: 0.35; }
+  .toast {
+    position: fixed; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--pill-active-bg); color: var(--pill-active-text);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; text-align: center;
+    box-shadow: var(--active-glass-shadow); opacity: 0; pointer-events: none;
+    transition: opacity 0.3s cubic-bezier(0.25,0.8,0.25,1), transform 0.3s cubic-bezier(0.25,0.8,0.25,1);
+    z-index: 2000; max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        @-webkit-keyframes float1 {
-            0% { -webkit-transform: translate(0px, 0px) scale(1); }
-            100% { -webkit-transform: translate(100px, 80px) scale(1.3); }
-        }
-        @keyframes float1 {
-            0% { transform: translate(0px, 0px) scale(1); }
-            100% { transform: translate(100px, 80px) scale(1.3); }
-        }
+  /* Hero */
+  .hero-grid { display: grid; grid-template-columns: minmax(0,1fr) auto; margin-bottom: 25px; padding: 0 5px; column-gap: 10px; }
+  .total-label {
+    grid-column: 2; grid-row: 1; align-self: start; font-size: 11px; font-weight: 800; color: var(--text-muted);
+    letter-spacing: 1px; text-transform: uppercase; text-align: right; line-height: 1; margin-top: 6px;
+  }
+  .massive-percent {
+    grid-column: 1; grid-row: 1 / 3; align-self: center;
+    font-size: clamp(54px, 19vw, 72px); font-weight: 800; line-height: 0.85;
+    letter-spacing: -3px; transition: color 0.3s; font-variant-numeric: tabular-nums; margin-left: -2px;
+    min-width: 0; white-space: nowrap;
+  }
+  .pct-symbol { font-size: 32px; font-weight: 600; vertical-align: top; letter-spacing: 0; margin-left: 2px; color: var(--text-muted); }
+  .total-stats {
+    grid-column: 2; grid-row: 2; align-self: end; display: flex; align-items: baseline; justify-content: flex-end;
+    font-variant-numeric: tabular-nums; margin-bottom: -2px;
+  }
+  .score-value { font-size: 36px; font-weight: 800; line-height: 0.85; letter-spacing: -1px; transition: color 0.3s; }
+  .score-max { font-size: 18px; font-weight: 700; color: var(--text-muted); margin-left: 4px; letter-spacing: 0.5px; }
 
-        @-webkit-keyframes float2 {
-            0% { -webkit-transform: translate(0px, 0px) scale(1); }
-            100% { -webkit-transform: translate(-120px, -90px) scale(1.2); }
-        }
-        @keyframes float2 {
-            0% { transform: translate(0px, 0px) scale(1); }
-            100% { transform: translate(-120px, -90px) scale(1.2); }
-        }
+  .unified-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 26px; padding: 5px 12px; border-radius: 8px;
+    font-size: 11px; font-weight: 800; line-height: 1.2; text-align: center;
+    max-width: 100%; overflow-wrap: break-word;
+    margin-top: 10px; cursor: pointer; transition: background-color 0.3s, color 0.3s, opacity 0.3s, transform 0.1s;
+  }
+  button.unified-badge { border: 1px solid transparent; }
+  .unified-badge:active { transform: scale(0.95); }
 
-        @-webkit-keyframes float3 {
-            0% { -webkit-transform: translate(0px, 0px) scale(1); }
-            100% { -webkit-transform: translate(80px, -100px) scale(1.4); }
-        }
-        @keyframes float3 {
-            0% { transform: translate(0px, 0px) scale(1); }
-            100% { transform: translate(80px, -100px) scale(1.4); }
-        }
+  .pvp-analysis {
+    grid-column: 1; grid-row: 3; justify-self: start; background: var(--pill-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-color: var(--card-border); box-shadow: var(--glass-highlight); color: var(--text-main); font-weight: 700;
+  }
+  .pvp-analysis.highlight { background: var(--highlight-bg); color: var(--highlight-text); border-color: transparent; box-shadow: var(--active-glass-shadow); }
+  .pvp-analysis.outline { background: transparent; border-color: var(--text-muted); color: var(--text-muted); box-shadow: none; }
+  .pvp-analysis.high { background: transparent; border-color: var(--accent-color); color: var(--accent-strong); box-shadow: none; }
 
-        /* ---------------------------------------------------
-           主容器 Glassmorphism
-           --------------------------------------------------- */
-        .app-container {
-            background: var(--card-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--card-border); box-shadow: var(--glass-shadow), var(--glass-highlight);
-            width: 100%; max-width: 420px; border-radius: 36px; padding: 24px 20px 20px; 
-            box-sizing: border-box; position: relative; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-        
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        
-        .brand { 
-            display: flex; align-items: center; cursor: pointer; 
-            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-        }
-        .brand img {
-            width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            transition: transform 0.3s; object-fit: cover; pointer-events: none;
-        }
-        .brand:hover img { transform: scale(1.05); }
+  .status-badge {
+    grid-column: 2; grid-row: 3; justify-self: end; background: var(--pill-bg);
+    border-color: var(--card-border); box-shadow: var(--glass-highlight);
+    color: var(--text-main); visibility: hidden; opacity: 0; transform: translateY(5px);
+  }
+  .status-badge.show { visibility: visible; opacity: 1; transform: translateY(0); }
+  .status-badge.show:active { transform: scale(0.95); }
+  .status-badge.perfect { background: var(--accent-strong); color: #fff; border-color: transparent; }
+  :root.dark-theme .status-badge.perfect { background: var(--accent-color); color: #1a0d05; }
+  .status-badge.excellent { color: var(--accent-strong); }
 
-        .logo-dark { display: none; }
-        :root.dark-theme .logo-light { display: none; }
-        :root.dark-theme .logo-dark { display: block; }
+  /* Controls: form selector is vertical beside the stats on mobile and a
+     horizontal segmented control above the pad on desktop (see layout). */
+  .form-selector {
+    display: flex; flex-direction: column; background: var(--pill-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border); box-shadow: inset 0 2px 4px rgba(0,0,0,0.05), var(--glass-highlight);
+    border-radius: 20px; padding: 4px; width: 45px; flex-shrink: 0; justify-content: space-between;
+    margin: 0; min-width: 0;
+  }
+  .form-selector label { flex: 1; display: flex; text-align: center; cursor: pointer; position: relative; min-height: 44px; }
+  /* Transparent paint but still keyboard-focusable (not display:none / opacity:0). */
+  .form-selector input[type="radio"] {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    background: transparent; border: none; margin: 0; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+  }
+  .form-selector span {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    font-size: 13px; font-weight: 700; line-height: 1.2;
+    color: var(--text-muted); border-radius: 16px; transition: background-color 0.3s ease, color 0.3s ease;
+    writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; pointer-events: none;
+  }
+  body.lang-western .form-selector span { text-orientation: mixed; letter-spacing: 0.5px; }
+  .form-selector input[type="radio"]:checked + span {
+    background-color: var(--pill-active-bg); color: var(--pill-active-text); box-shadow: var(--active-glass-shadow);
+  }
+  /* Single ring here too: the transparent radio's own outline would stack
+     over the span's, so suppress it and ring the span (16px radius) only. */
+  .form-selector input[type="radio"]:focus,
+  .form-selector input[type="radio"]:focus-visible { outline: none; }
+  .form-selector input[type="radio"]:focus-visible + span {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent-color);
+  }
 
-        .top-controls { display: flex; gap: 12px; }
-        .icon-btn-wrapper {
-            position: relative; width: 26px; height: 26px; display: flex; justify-content: center; align-items: center;
-            color: var(--text-muted); transition: color 0.3s;
-        }
-        .icon-btn-wrapper:hover { color: var(--text-main); }
-        .icon-btn-wrapper svg { width: 20px; height: 20px; }
-        .icon-btn-wrapper select {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none;
-        }
+  .sliders-wrapper { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .stat-group { position: relative; }
+  .stat-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+  .stat-name { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; transition: color 0.3s; cursor: pointer; padding: 4px 0; }
+  .stat-val-input {
+    font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; transition: color 0.3s, border-color 0.3s; line-height: 1;
+    background: transparent; border: none; outline: none; width: 44px; min-height: 32px; text-align: right; padding: 2px 0; margin: 0;
+    color: var(--text-main); font-family: inherit; border-bottom: 2px solid transparent; border-radius: 0;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .stat-val-input:focus { border-bottom-color: var(--text-muted); }
+  .stat-val-input:focus-visible { outline: none; border-bottom-color: var(--accent-color); }
+  .stat-val-input::-webkit-inner-spin-button, .stat-val-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-        /* ---------------------------------------------------
-           Hero Section 網格佈局
-           --------------------------------------------------- */
-        .hero-grid { display: grid; grid-template-columns: 1fr auto; margin-bottom: 25px; padding: 0 5px; }
+  .slider-container { position: relative; height: 30px; display: flex; align-items: center; width: 100%; }
+  .hidden-range {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: transparent; cursor: pointer; z-index: 10; margin: 0; padding: 0;
+    -webkit-appearance: none; appearance: none;
+  }
+  .hidden-range:focus { outline: none; }
+  .hidden-range:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; border-radius: 15px; }
+  /* Transparent native tracks so no extra line renders over the segments. */
+  .hidden-range::-webkit-slider-runnable-track { background: transparent; border: none; height: 30px; }
+  .hidden-range::-moz-range-track { background: transparent; border: none; height: 30px; }
+  .hidden-range::-moz-range-progress { background: transparent; }
+  /* Consistent 24px thumbs in both engines, matching the 12px alignment inset. */
+  .hidden-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: 3px;
+    background: var(--thumb-bg);
+    border-radius: 50%; border: 1px solid var(--card-border);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2), var(--glass-highlight);
+    transition: transform 0.2s cubic-bezier(0.25,1.5,0.5,1), border-color 0.2s;
+  }
+  .hidden-range::-webkit-slider-thumb:active { transform: scale(1.15); }
+  .hidden-range::-moz-range-thumb {
+    width: 24px; height: 24px; box-sizing: border-box; background: var(--thumb-bg);
+    border-radius: 50%; border: 1px solid var(--card-border);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2), var(--glass-highlight);
+    transition: transform 0.2s cubic-bezier(0.25,1.5,0.5,1), border-color 0.2s;
+  }
+  .hidden-range::-moz-range-thumb:active { transform: scale(1.15); }
+  .hidden-range.maxed::-webkit-slider-thumb { border-color: var(--accent-color); }
+  .hidden-range.maxed::-moz-range-thumb { border-color: var(--accent-color); }
 
-        .total-label {
-            grid-column: 2; grid-row: 1; align-self: start; font-size: 11px; font-weight: 800; color: var(--text-muted);
-            letter-spacing: 1px; text-transform: uppercase; text-align: right; line-height: 1; margin-top: 6px; 
-        }
+  .slider-ui { position: absolute; top: 8px; left: 12px; width: calc(100% - 24px); height: 14px; z-index: 2; pointer-events: none; }
+  .segment { position: absolute; top: 0; height: 100%; overflow: hidden; background: var(--track-bg); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+  .seg-1 { left: 0; width: calc(33.3333% - 2.5px); border-radius: 7px 0 0 7px; }
+  .seg-2 { left: calc(33.3333% + 2.5px); width: calc(33.3333% - 5px); border-radius: 0; }
+  .seg-3 { left: calc(66.6666% + 2.5px); width: calc(33.3333% - 2.5px); border-radius: 0 7px 7px 0; }
+  .segment-fill {
+    height: 100%; width: 0%;
+    background-color: var(--fill-max); background-image: var(--liquid-gleam);
+    transition: width 0.15s cubic-bezier(0.2,0.8,0.2,1), background-color 0.2s;
+  }
+  .ruler {
+    position: absolute; top: 1px; left: 12px; width: calc(100% - 24px); height: 6px;
+    background-image: linear-gradient(to right, var(--ruler-color) 2px, transparent 2px);
+    background-size: calc(100% / 15) 100%; background-position: -1px 0;
+    z-index: 1; pointer-events: none;
+  }
+  .ruler::after { content: ""; position: absolute; right: -1px; top: 0; width: 2px; height: 100%; background: var(--ruler-color); }
 
-        .massive-percent {
-            grid-column: 1; grid-row: 1 / 3; align-self: center; font-size: 72px; font-weight: 800; line-height: 0.85; 
-            letter-spacing: -3px; transition: color 0.3s; font-variant-numeric: tabular-nums; margin-left: -2px;
-        }
-        .pct-symbol { font-size: 32px; font-weight: 600; vertical-align: top; letter-spacing: 0; margin-left: 2px; color: var(--text-muted); }
-        
-        .total-stats {
-            grid-column: 2; grid-row: 2; align-self: end; display: flex; align-items: baseline; justify-content: flex-end;
-            font-variant-numeric: tabular-nums; margin-bottom: -2px; 
-        }
-        .score-value { font-size: 36px; font-weight: 800; line-height: 0.85; letter-spacing: -1px; transition: color 0.3s; }
-        .score-max { font-size: 18px; font-weight: 700; color: var(--text-muted); margin-left: 4px; letter-spacing: 0.5px; }
 
-        /* ---------------------------------------------------
-           標籤 Badge
-           --------------------------------------------------- */
-        .unified-badge {
-            display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 12px; border-radius: 8px; 
-            font-size: 11px; font-weight: 800; line-height: 1; box-sizing: border-box; white-space: nowrap; margin-top: 10px; cursor: pointer; transition: all 0.3s, transform 0.1s;
-        }
-        .unified-badge:active { transform: scale(0.95); } 
+  /* Desktop number pad (0-15): glass panel + pill keys, matching the
+     form selector / badges. Hidden entirely below the desktop breakpoint
+     so the phone layout is unchanged. */
+  .number-pad {
+    display: none;
+    background: var(--pill-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border); border-radius: 20px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05), var(--glass-highlight);
+    padding: 12px;
+  }
+  .pad-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin: 2px 2px 10px; white-space: nowrap;
+  }
+  .pad-active {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-main);
+  }
+  .pad-active::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-color); flex-shrink: 0;
+  }
+  .pad-next { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: var(--text-muted); }
+  .pad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .num-key {
+    min-height: 44px; padding: 0; margin: 0; cursor: pointer;
+    background: var(--pill-bg); color: var(--text-main);
+    border: 1px solid var(--card-border); border-radius: 14px;
+    box-shadow: var(--glass-highlight);
+    font-size: 16px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  @media (hover: hover) {
+    .num-key:hover { background: var(--key-hover-bg); transform: translateY(-1px); }
+  }
+  .num-key:active { transform: scale(0.96); }
+  /* One clean orange ring, following the key's own radius (no double outline). */
+  .num-key:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-color); }
+  /* 15 always carries the orange accent, selected or not. */
+  .num-key.is-max { background: var(--key-max-bg); color: var(--accent-strong); border-color: rgba(241,90,36,0.45); }
+  /* Current value of the active stat: the app's active-glass treatment. */
+  .num-key.is-current {
+    background: var(--pill-active-bg); color: var(--pill-active-text);
+    border-color: transparent; box-shadow: var(--active-glass-shadow);
+  }
+  .num-key.is-current:focus-visible { box-shadow: 0 0 0 2px var(--accent-color), var(--active-glass-shadow); }
+  /* Selected 15: solid accent so it cannot be mistaken for a plain selection. */
+  .num-key.is-max.is-current { background: var(--accent-strong); color: #ffffff; border-color: transparent; }
+  :root.dark-theme .num-key.is-max.is-current { background: var(--accent-color); color: #1a0d05; }
 
-        .pvp-analysis {
-            grid-column: 1; grid-row: 3; justify-self: start; background: var(--pill-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--card-border); box-shadow: var(--glass-highlight); color: var(--text-main); font-weight: 700;
-        }
-        
-        /* 🔥 修正：大師聯盟 / 團體戰 (Active Highlight 狀態玻璃感) */
-        .pvp-analysis.highlight { 
-            background: var(--highlight-bg); 
-            color: var(--highlight-text); 
-            border-color: transparent;
-            box-shadow: var(--active-glass-shadow);
-        }
-        
-        .pvp-analysis.outline { background: transparent; border-color: var(--text-muted); color: var(--text-muted); box-shadow: none; }
+  /* Purify prediction */
+  .purify-hint {
+    background: var(--pill-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: 20px; color: var(--text-main); display: flex; align-items: center; justify-content: space-between; gap: 15px;
+    max-height: 0; padding: 0 20px; margin-top: 0; opacity: 0; border: 1px solid transparent; box-shadow: none;
+    overflow: hidden; transform: translateY(-10px);
+    transition: max-height 0.35s cubic-bezier(0.25,0.8,0.25,1), padding 0.35s cubic-bezier(0.25,0.8,0.25,1),
+                margin 0.35s cubic-bezier(0.25,0.8,0.25,1), opacity 0.35s ease, transform 0.35s cubic-bezier(0.25,0.8,0.25,1);
+    pointer-events: none; visibility: hidden;
+  }
+  .purify-hint.show {
+    max-height: 140px; padding: 16px 20px; margin-top: 8px; opacity: 1;
+    border-color: var(--card-border); box-shadow: var(--glass-highlight);
+    transform: translateY(0); pointer-events: auto; visibility: visible;
+  }
+  .purify-left { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .purify-title { font-size: 11px; font-weight: 800; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 2px; text-transform: uppercase; }
+  .purify-pct { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; transition: color 0.3s; }
+  .purify-pct-symbol { font-size: 20px; font-weight: 600; vertical-align: top; color: var(--text-muted); margin-left: 2px; }
+  .purify-right { display: flex; flex-direction: column; align-items: flex-end; text-align: right; min-width: 0; }
+  .purify-stats { font-size: 14px; font-weight: 700; color: var(--text-muted); }
+  .purify-stats b { color: var(--text-main); }
+  .purify-total-hint { font-size: 11px; margin-top: 2px; }
+  .purify-hundo { color: var(--accent-strong); font-weight: 800; margin-top: 6px; font-size: 12px; background: rgba(241,90,36,0.15); display: inline-block; padding: 4px 10px; border-radius: 8px; }
 
-        .status-badge {
-            grid-column: 2; grid-row: 3; justify-self: end; background: var(--pill-bg); border: 1px solid var(--card-border); box-shadow: var(--glass-highlight);
-            color: var(--text-main); transition: all 0.3s, transform 0.1s; visibility: hidden; opacity: 0; transform: translateY(5px);
-        }
-        .status-badge.show { visibility: visible; opacity: 1; transform: translateY(0); }
-        .status-badge.show:active { transform: scale(0.95); }
-        .status-badge.perfect { background: var(--accent-color); color: #fff; border-color: transparent; }
-        .status-badge.excellent { color: var(--accent-color); } 
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    z-index: 1000; display: flex; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 16px;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-container {
+    background: var(--card-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border); border-radius: 36px;
+    padding: 24px 22px 28px; width: 100%; max-width: 360px; max-height: calc(100dvh - 32px); overflow-y: auto;
+    box-shadow: var(--glass-shadow), var(--glass-highlight);
+    transform: translateY(20px) scale(0.95); transition: transform 0.35s cubic-bezier(0.25,0.8,0.25,1);
+    position: relative; color: var(--text-main);
+  }
+  .modal-overlay.active .modal-container { transform: translateY(0) scale(1); }
+  .modal-close-btn {
+    position: absolute; top: 14px; left: 14px; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--pill-bg); border: 1px solid var(--card-border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-muted); transition: color 0.2s, transform 0.2s, background-color 0.2s; padding: 0;
+  }
+  .modal-close-btn:hover { color: var(--text-main); transform: scale(1.05); background: var(--card-bg); }
+  .modal-close-btn:active { transform: scale(0.95); }
+  .modal-close-btn svg { width: 16px; height: 16px; stroke-width: 2.5; }
+  .modal-title { text-align: center; font-size: 16px; font-weight: 800; margin: 0 0 24px; color: var(--text-main); letter-spacing: 0.5px; padding-top: 5px; }
+  .criteria-list { display: flex; flex-direction: column; gap: 14px; }
+  .criteria-row { display: flex; flex-direction: column; align-items: flex-start; }
+  .modal-badge { visibility: visible !important; opacity: 1 !important; transform: none !important; margin: 0 0 4px 0 !important; cursor: default !important; }
+  .criteria-desc { font-size: 12.5px; font-weight: 600; color: var(--text-main); opacity: 0.85; padding-left: 4px; line-height: 1.4; }
+  .criteria-note { font-size: 12px; font-weight: 600; color: var(--text-main); opacity: 0.72; line-height: 1.5; margin: 20px 0 0; padding-left: 4px; }
 
-        /* ---------------------------------------------------
-           中層控制區 
-           --------------------------------------------------- */
-        .controls-layout { display: flex; gap: 15px; margin-bottom: 12px; align-items: stretch; }
+  /* Layout. The DOM is grouped for desktop (left: hero, stats, purify;
+     right: form selector, number pad). On mobile the columns dissolve
+     (display: contents) and grid placement restores the original phone
+     layout exactly: hero first, the vertical Normal/Shadow selector
+     beside the three stats, purification hint below, no number pad. */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 45px minmax(0, 1fr);
+    column-gap: 15px;
+  }
+  .col-left, .col-right { display: contents; }
+  .hero-grid { grid-column: 1 / -1; grid-row: 1; }
+  .form-selector { grid-column: 1; grid-row: 2; margin-bottom: 12px; }
+  .sliders-wrapper { grid-column: 2; grid-row: 2; margin-bottom: 12px; }
+  .purify-hint { grid-column: 1 / -1; grid-row: 3; }
+  .number-pad { grid-column: 1 / -1; grid-row: 4; }
+  /* Copy row sits below the purification panel, clear of it: on mobile
+     the pills' own 14px top margin plus the 12px below the stats (Normal
+     form, panel collapsed) or below the shown panel (Shadow form) gives
+     ~26px of separation either way, so the pills read as their own row. */
+  .copy-actions { grid-column: 1 / -1; grid-row: 5; }
+  @media (max-width: 767px) {
+    .purify-hint.show { margin-bottom: 12px; }
+    .copy-actions { margin-top: 14px; }
+  }
 
-        .form-selector {
-            display: flex; flex-direction: column; background: var(--pill-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--card-border); box-shadow: inset 0 2px 4px rgba(0,0,0,0.05), var(--glass-highlight);
-            border-radius: 20px; padding: 4px; width: 45px; flex-shrink: 0; justify-content: space-between;
-        }
-        .form-selector label { flex: 1; display: flex; text-align: center; cursor: pointer; }
-        .form-selector input[type="radio"] { display: none; }
-        .form-selector span {
-            display: flex; align-items: center; justify-content: center; width: 100%; font-size: 13px; font-weight: 700; line-height: 1.2;
-            color: var(--text-muted); border-radius: 16px; transition: all 0.3s ease; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px;
-        }
-        body.lang-western .form-selector span { text-orientation: mixed; letter-spacing: 0.5px; }
-        
-        /* 🔥 修正：垂直選項 (一般 / 暗影 Active 狀態玻璃感) */
-        .form-selector input[type="radio"]:checked + span { 
-            background-color: var(--pill-active-bg); 
-            color: var(--pill-active-text); 
-            box-shadow: var(--active-glass-shadow); 
-        }
+  @media (max-width: 360px) {
+    .app-container { padding: 20px 14px 16px; border-radius: 30px; }
+    .unified-badge { font-size: 10px; padding: 5px 8px; }
+    .score-value { font-size: 30px; }
+    .purify-pct { font-size: 38px; }
+  }
 
-        .sliders-wrapper { flex: 1; display: flex; flex-direction: column; gap: 16px; }
-        
-        .stat-group { position: relative; }
-        .stat-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
-        .stat-name { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; transition: color 0.3s; }
-        
-        .stat-val-input {
-            font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; transition: color 0.3s, border-color 0.3s; line-height: 1;
-            background: transparent; border: none; outline: none; width: 40px; text-align: right; padding: 0; margin: 0;
-            color: var(--text-main); font-family: inherit; border-bottom: 2px solid transparent;
-        }
-        .stat-val-input:focus { border-bottom-color: var(--ruler-color); }
-        .stat-val-input::-webkit-inner-spin-button, .stat-val-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  /* Desktop: two balanced columns in the same overall footprint (fluid
+     width, 1180px max), but with components scaled ~15-20% smaller at
+     large sizes and the saved space returned as padding and gaps, so the
+     whole card reads at a glance instead of feeling crowded.
+     Left = percentage/score/badges, then the three stats, then the
+     purification prediction (collapsed with no gap in Normal form).
+     Right = horizontal Normal/Shadow segmented control, then the 0-15
+     pad filling the column. Both columns stretch to the same height:
+     the stats distribute any extra space and the pad keys grow, so the
+     bottoms always line up (including when Shadow adds the purify panel). */
+  @media (min-width: 768px) {
+    .app-container {
+      max-width: min(1180px, calc(100vw - 48px));
+      padding: clamp(30px, 3.9vw, 54px);
+      border-radius: clamp(36px, 3.6vw, 48px);
+    }
+    .orb-1 { width: min(60vw, 620px); height: min(60vw, 620px); max-width: 620px; max-height: 620px; }
+    .orb-2 { width: min(80vw, 820px); height: min(80vw, 820px); max-width: 820px; max-height: 820px; }
+    .orb-3 { width: min(40vw, 380px); height: min(40vw, 380px); max-width: 380px; max-height: 380px; }
 
-        /* ---------------------------------------------------
-           3段式絕對定位佈局與黃金對齊系統
-           --------------------------------------------------- */
-        
-        .slider-container { position: relative; height: 30px; display: flex; align-items: center; width: 100%; }
-        
-        .hidden-range {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: transparent; cursor: pointer; z-index: 10; margin: 0; padding: 0;
-            -webkit-appearance: none; appearance: none;
-        }
-        .hidden-range:focus { outline: none; }
-        
-        .hidden-range::-webkit-slider-thumb {
-            -webkit-appearance: none; appearance: none; width: 24px; height: 24px; 
-            background: var(--card-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            border-radius: 50%; border: 1px solid var(--card-border);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2), var(--glass-highlight); transition: transform 0.2s cubic-bezier(0.25, 1.5, 0.5, 1), border-color 0.2s;
-        }
-        .hidden-range::-webkit-slider-thumb:active { transform: scale(1.15); }
-        
-        .hidden-range::-moz-range-thumb {
-            width: 22px; height: 22px; background: var(--card-bg); backdrop-filter: blur(8px);
-            border-radius: 50%; border: 1px solid var(--card-border);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2), var(--glass-highlight); transition: transform 0.2s cubic-bezier(0.25, 1.5, 0.5, 1), border-color 0.2s;
-        }
-        .hidden-range::-moz-range-thumb:active { transform: scale(1.15); }
-        .hidden-range.maxed::-webkit-slider-thumb { border-color: var(--accent-color); }
-        .hidden-range.maxed::-moz-range-thumb { border-color: var(--accent-color); }
+    /* Top bar scales with the card. */
+    .top-bar { margin-bottom: clamp(24px, 3vw, 38px); }
+    .brand { border-radius: clamp(10px, 1.1vw, 14px); min-width: clamp(34px, 3.5vw, 44px); min-height: clamp(34px, 3.5vw, 44px); }
+    .brand svg { width: clamp(34px, 3.5vw, 44px); height: clamp(34px, 3.5vw, 44px); border-radius: clamp(10px, 1.1vw, 14px); }
+    .top-controls { gap: clamp(8px, 1vw, 14px); }
+    .icon-btn, .icon-btn-wrapper {
+      width: clamp(36px, 3.7vw, 46px); height: clamp(36px, 3.7vw, 46px);
+      border-radius: clamp(12px, 1.25vw, 15px);
+    }
+    .icon-btn svg, .icon-btn-wrapper > svg { width: clamp(19px, 2vw, 23px); height: clamp(19px, 2vw, 23px); }
 
-        .slider-ui {
-            position: absolute; top: 8px; left: 12px; width: calc(100% - 24px); height: 14px;
-            z-index: 2; pointer-events: none;
-        }
+    .content-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      column-gap: clamp(38px, 4.8vw, 68px);
+      align-items: stretch;
+    }
+    .col-left, .col-right { display: flex; flex-direction: column; min-width: 0; }
+    .hero-grid, .form-selector, .sliders-wrapper, .purify-hint, .number-pad, .copy-actions {
+      grid-column: auto; grid-row: auto;
+    }
 
-        .segment {
-            position: absolute; top: 0; height: 100%; overflow: hidden;
-            background: var(--track-bg); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .seg-1 { left: 0; width: calc(33.3333% - 2.5px); border-radius: 7px 0 0 7px; }
-        .seg-2 { left: calc(33.3333% + 2.5px); width: calc(33.3333% - 5px); border-radius: 0; }
-        .seg-3 { left: calc(66.6666% + 2.5px); width: calc(33.3333% - 2.5px); border-radius: 0 7px 7px 0; }
+    /* Hero: percentage, score and badges, fluid type. The percentage is
+       ~9% larger than the previous desktop cap (94px -> 102px, % symbol
+       scaled with it); score and badges are unchanged. The larger bottom
+       margin gives the stats block clear air below the hero. */
+    .hero-grid { margin-bottom: clamp(34px, 4.1vw, 52px); padding: 0; column-gap: clamp(12px, 1.7vw, 22px); }
+    .massive-percent { font-size: clamp(67px, 7.15vw, 102px); }
+    .pct-symbol { font-size: clamp(29px, 3.15vw, 43px); }
+    .total-label { font-size: clamp(11px, 1.1vw, 13px); margin-top: clamp(5px, 0.7vw, 9px); }
+    .score-value { font-size: clamp(30px, 3.1vw, 43px); }
+    .score-max { font-size: clamp(15px, 1.6vw, 21px); }
+    .unified-badge {
+      min-height: clamp(26px, 2.5vw, 32px);
+      padding: 5px clamp(11px, 1.3vw, 16px);
+      border-radius: clamp(8px, 0.9vw, 11px);
+      font-size: clamp(11px, 1.05vw, 13px);
+      margin-top: clamp(12px, 1.5vw, 18px);
+    }
 
-        .segment-fill {
-            height: 100%; width: 0%;
-            background-color: var(--fill-max); background-image: var(--liquid-gleam);
-            transition: width 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s;
-        }
+    /* Stats under the hero; extra column height is shared between the
+       three rows instead of pooling as a gap at the bottom. Internal row
+       spacing is trimmed slightly so the extra air above (hero margin)
+       and below (purify margin) comes from redistribution within the
+       same card height, not from growing the container. */
+    .sliders-wrapper {
+      flex: 1 1 auto; justify-content: space-between;
+      gap: clamp(18px, 2.4vw, 30px); margin-bottom: 0;
+    }
+    .stat-header { margin-bottom: clamp(8px, 1vw, 11px); }
+    /* Inset the Attack/Defense/HP labels so they sit inside the column
+       (roughly over the start of the track) instead of falling off the
+       left edge. Margin, not padding, so the active underline under the
+       label moves right with the text. */
+    .stat-name { font-size: clamp(13px, 1.35vw, 16px); margin-left: clamp(6px, 0.65vw, 9px); }
+    /* Stat numbers keep their exact previous size for readability. */
+    .stat-val-input {
+      font-size: clamp(18px, 1.95vw, 24px);
+      width: clamp(40px, 4.3vw, 54px); min-height: clamp(28px, 3vw, 36px);
+    }
+    /* Slimmer sliders: ~12px track and ~23px thumb at large sizes (was
+       14px / 28px). Track, ruler and thumb all derive from the same
+       variables, so alignment stays exact in WebKit and Firefox. */
+    .slider-container {
+      --slider-h: clamp(24px, 2.55vw, 29px);
+      --thumb: clamp(20px, 2vw, 23px);
+      --track: clamp(11px, 1.1vw, 12px);
+      height: var(--slider-h);
+    }
+    .hidden-range:focus-visible { border-radius: calc(var(--slider-h) / 2); }
+    .hidden-range::-webkit-slider-runnable-track { height: var(--slider-h); }
+    .hidden-range::-moz-range-track { height: var(--slider-h); }
+    .hidden-range::-webkit-slider-thumb {
+      width: var(--thumb); height: var(--thumb);
+      margin-top: calc((var(--slider-h) - var(--thumb)) / 2);
+    }
+    .hidden-range::-moz-range-thumb { width: var(--thumb); height: var(--thumb); }
+    .slider-ui {
+      top: calc((var(--slider-h) - var(--track)) / 2);
+      left: calc(var(--thumb) / 2); width: calc(100% - var(--thumb));
+      height: var(--track);
+    }
+    .seg-1 { border-radius: calc(var(--track) / 2) 0 0 calc(var(--track) / 2); }
+    .seg-3 { border-radius: 0 calc(var(--track) / 2) calc(var(--track) / 2) 0; }
+    .ruler {
+      top: calc((var(--slider-h) - var(--track)) / 2 - 7px);
+      left: calc(var(--thumb) / 2); width: calc(100% - var(--thumb));
+    }
 
-        .ruler {
-            position: absolute; top: 1px; left: 12px; width: calc(100% - 24px); height: 6px;
-            background-image: linear-gradient(to right, var(--ruler-color) 2px, transparent 2px);
-            background-size: calc(100% / 15) 100%; background-position: -1px 0; 
-            z-index: 1; pointer-events: none;
-        }
-        .ruler::after { content: ""; position: absolute; right: -1px; top: 0; width: 2px; height: 100%; background: var(--ruler-color); }
+    /* Purification prediction under the stats; fully collapsed (no gap)
+       in Normal form, so only its .show state takes space. */
+    .purify-hint { margin-top: 0; }
+    .purify-hint.show {
+      max-height: 190px;
+      /* More air between HP and the prediction panel in Shadow mode;
+         collapsed in Normal form, so no empty gap is left behind. */
+      margin-top: clamp(26px, 3.3vw, 38px);
+      padding: clamp(16px, 2vw, 24px) clamp(20px, 2.6vw, 30px);
+      border-radius: clamp(20px, 2.1vw, 26px);
+    }
+    .purify-title { font-size: clamp(11px, 1.1vw, 13px); }
+    .purify-pct { font-size: clamp(36px, 4vw, 48px); }
+    .purify-pct-symbol { font-size: clamp(17px, 1.9vw, 22px); }
+    .purify-stats { font-size: clamp(13px, 1.35vw, 16px); }
+    .purify-total-hint { font-size: clamp(11px, 1.05vw, 13px); }
+    .purify-hundo { font-size: clamp(11px, 1.15vw, 13px); }
 
-        /* ---------------------------------------------------
-           底部淨化區
-           --------------------------------------------------- */
-        .purify-hint {
-            background: var(--pill-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border-radius: 20px; color: var(--text-main); display: flex; align-items: center; justify-content: space-between; gap: 15px; 
-            max-height: 0; padding: 0 20px; margin-top: 0; opacity: 0; border: 1px solid transparent; box-shadow: none;
-            overflow: hidden; transform: translateY(-10px); transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1); pointer-events: none;
-        }
-        .purify-hint.show {
-            max-height: 120px; padding: 16px 20px; margin-top: 8px; opacity: 1; border-color: var(--card-border); box-shadow: var(--glass-highlight); transform: translateY(0); pointer-events: auto;
-        }
+    /* Normal/Shadow: horizontal segmented control, full right-column
+       width, equal options, same glass + active-glass styling and the
+       same single focus ring on the span as on mobile. */
+    .form-selector {
+      flex-direction: row; width: 100%;
+      padding: clamp(4px, 0.45vw, 5px);
+      border-radius: clamp(18px, 2vw, 24px);
+      margin: 0 0 clamp(16px, 2vw, 26px);
+    }
+    .form-selector label { flex: 1 1 0; min-width: 0; min-height: clamp(42px, 4.5vw, 54px); }
+    .form-selector span {
+      writing-mode: horizontal-tb; text-orientation: mixed;
+      font-size: clamp(13px, 1.4vw, 17px);
+      border-radius: clamp(14px, 1.7vw, 19px);
+      padding: 0 8px; text-align: center; overflow-wrap: break-word;
+    }
 
-        .purify-left { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; }
-        .purify-title { font-size: 11px; font-weight: 800; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 2px; text-transform: uppercase; }
-        .purify-pct { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; transition: color 0.3s; }
-        .purify-pct-symbol { font-size: 20px; font-weight: 600; vertical-align: top; color: var(--text-muted); margin-left: 2px; }
-        
-        .purify-right { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-        .purify-stats { font-size: 14px; font-weight: 700; color: var(--text-muted); }
-        .purify-stats b { color: var(--text-main); }
-        .purify-total-hint { font-size: 11px; margin-top: 2px; }
-        .purify-hundo { color: var(--accent-color); font-weight: 800; margin-top: 6px; font-size: 12px; background: rgba(241, 90, 36, 0.15); display: inline-block; padding: 4px 10px; border-radius: 8px; }
+    /* Number pad directly under the selector, filling the column; keys
+       are 42-50px tall at rest (the copy row now sits below the pad) with
+       gaps, and stretch with the column (e.g. when Shadow shows the
+       purify panel on the left) so the bottoms stay aligned. */
+    .number-pad {
+      display: flex; flex-direction: column; flex: 1 1 auto;
+      margin: 0;
+      padding: clamp(16px, 2vw, 24px);
+      border-radius: clamp(20px, 2.1vw, 26px);
+    }
+    .pad-header { margin: 2px 2px clamp(10px, 1.4vw, 16px); }
+    .pad-active { font-size: clamp(11px, 1.25vw, 14px); gap: clamp(7px, 0.75vw, 9px); }
+    .pad-active::before { width: clamp(7px, 0.7vw, 8px); height: clamp(7px, 0.7vw, 8px); }
+    .pad-next { font-size: clamp(10px, 1.05vw, 12px); }
+    .pad-grid {
+      flex: 1 1 auto;
+      grid-template-rows: repeat(4, minmax(clamp(42px, 4.4vw, 50px), 1fr));
+      gap: clamp(8px, 1.1vw, 14px);
+    }
+    .num-key {
+      min-height: clamp(42px, 4.4vw, 50px);
+      font-size: clamp(16px, 1.85vw, 22px);
+      border-radius: clamp(12px, 1.4vw, 16px);
+    }
 
-        /* ---------------------------------------------------
-           彈出框 (Modal) 樣式
-           --------------------------------------------------- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: all 0.3s ease;
-        }
-        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    /* Copy pills below the pad, centred as a content-sized group in the
+       right column (not stretched to the pad's edges). */
+    .copy-actions { margin-top: clamp(14px, 1.8vw, 20px); gap: clamp(8px, 1vw, 12px); }
+    .copy-action-btn {
+      min-width: clamp(64px, 7vw, 80px);
+      min-height: clamp(44px, 4.6vw, 48px);
+      padding: 6px clamp(12px, 1.6vw, 20px);
+      gap: clamp(5px, 0.6vw, 7px);
+      font-size: clamp(12.5px, 1.3vw, 15px);
+      border-radius: 999px;
+    }
+    /* Long shiny labels scale with the column so icon + label stay on
+       one line even at narrow desktop widths. */
+    .copy-action--shiny { font-size: clamp(11px, 1.15vw, 14px); }
+    .copy-action-btn svg { width: clamp(14px, 1.5vw, 17px); height: clamp(14px, 1.5vw, 17px); }
 
-        .modal-container {
-            background: var(--card-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--card-border); border-radius: 36px;
-            padding: 24px 24px 32px; width: 90%; max-width: 320px; box-shadow: var(--glass-shadow), var(--glass-highlight);
-            transform: translateY(20px) scale(0.95); transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1); position: relative; color: var(--text-main);
-        }
-        .modal-overlay.active .modal-container { transform: translateY(0) scale(1); }
-
-        .modal-close-btn {
-            position: absolute; top: 18px; left: 18px; width: 32px; height: 32px; border-radius: 50%;
-            background: var(--pill-bg); border: 1px solid var(--card-border); display: flex; align-items: center; justify-content: center;
-            cursor: pointer; color: var(--text-muted); transition: all 0.2s;
-        }
-        .modal-close-btn:hover { color: var(--text-main); transform: scale(1.05); background: var(--card-bg); }
-        .modal-close-btn:active { transform: scale(0.95); }
-        .modal-close-btn svg { width: 16px; height: 16px; stroke-width: 2.5; }
-
-        .modal-title { text-align: center; font-size: 16px; font-weight: 800; margin-bottom: 24px; color: var(--text-main); letter-spacing: 0.5px; padding-top: 5px; }
-
-        .criteria-list { display: flex; flex-direction: column; gap: 20px; }
-        .criteria-row { display: flex; flex-direction: column; align-items: flex-start; }
-        
-        .modal-badge { 
-            visibility: visible !important; opacity: 1 !important; transform: none !important; 
-            margin: 0 0 4px 0 !important; cursor: default !important;
-        }
-        
-        .criteria-desc { 
-            font-size: 13px; font-weight: 600; color: var(--text-main); opacity: 0.85; 
-            padding-left: 4px; line-height: 1.4; 
-        }
-
-        /* ---------------------------------------------------
-           響應式橫向排版
-           --------------------------------------------------- */
-        .content-grid { display: flex; flex-direction: column; }
-        .col-left, .col-right { display: contents; }
-        
-        .hero-grid { order: 1; }
-        .controls-layout { order: 2; }
-        .purify-hint { order: 3; }
-        
-        @media (min-width: 768px) {
-            .app-container { max-width: 800px; padding: 40px; }
-            .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
-            .col-left, .col-right { display: flex; flex-direction: column; }
-            .col-right { justify-content: center; }
-            .controls-layout { margin-bottom: 0; }
-            .hero-grid { margin-bottom: 20px; padding: 0; }
-            .purify-hint { margin-top: 15px; } 
-            .hero-grid, .controls-layout, .purify-hint { order: unset; }
-        }
-
-    </style>
+    /* Active stat cue (desktop only, alongside the pad). */
+    .stat-group.is-active .stat-name { box-shadow: inset 0 -2px 0 var(--accent-color); }
+    .stat-group.is-active .stat-val-input { border-bottom-color: rgba(241,90,36,0.55); }
+    .stat-group.is-active .hidden-range::-webkit-slider-thumb { border-color: var(--accent-color); }
+    .stat-group.is-active .hidden-range::-moz-range-thumb { border-color: var(--accent-color); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb { animation: none; }
+    .num-key:hover, .copy-action-btn:hover { transform: none; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
 </head>
 <body>
 
-<div class="bg-orbs">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 </div>
 
-<div class="app-container">
-    <div class="top-bar">
-        <div class="brand" title="Open Pokémon GO" onclick="launchPokemonGo()">
-            <img src="icon-light.png" alt="IV Check" class="logo-light" oncontextmenu="return false;">
-            <img src="icon-dark.png" alt="IV Check" class="logo-dark" oncontextmenu="return false;">
+<main class="app-container">
+  <div class="top-bar">
+    <button type="button" class="brand" id="brand-btn" aria-label="Open Pokémon GO">
+      <svg class="logo-light" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" fill="#fff"/><path d="M38.26,75.16h38.95v145.85h-38.95V75.16Z"/><path d="M86.33,75.16h45.79l29.63,68.58,29.21-68.58h45.79l-72.51,149.58h-5.18L86.33,75.16Z"/><circle cx="236.74" cy="221.02" r="25" fill="#f15a24"/></svg>
+      <svg class="logo-dark" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300"/><path d="M38.26,75.16h38.95v145.85h-38.95V75.16Z" fill="#fff"/><path d="M86.33,75.16h45.79l29.63,68.58,29.21-68.58h45.79l-72.51,149.58h-5.18L86.33,75.16Z" fill="#fff"/><circle cx="236.74" cy="221.02" r="25" fill="#f15a24"/></svg>
+    </button>
+
+    <div class="top-controls">
+
+      <div class="icon-btn-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a10 10 0 0 0 0 20V2z" fill="currentColor"></path>
+        </svg>
+        <select id="theme-select" aria-label="Theme">
+          <option value="auto" id="t-theme-auto">Auto</option>
+          <option value="light" id="t-theme-light">Light</option>
+          <option value="dark" id="t-theme-dark">Dark</option>
+        </select>
+      </div>
+
+      <div class="icon-btn-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <select id="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="zh-HK">繁體</option>
+          <option value="zh-CN">簡体</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="col-left">
+      <div class="hero-grid">
+        <div class="total-label" id="t-iv-label">IV STATS</div>
+        <div class="massive-percent" id="percent-text">100<span class="pct-symbol">%</span></div>
+        <div class="total-stats" id="total-text">
+          <span class="score-value" id="score-val">45</span>
+          <span class="score-max">/ 45</span>
         </div>
-        
-        <div class="top-controls">
-            <div class="icon-btn-wrapper" title="設定主題 Theme">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M12 2a10 10 0 0 0 0 20V2z" fill="currentColor"></path>
-                </svg>
-                <select id="theme-select" onchange="applyTheme()">
-                    <option value="auto" id="t-theme-auto">Auto</option>
-                    <option value="light" id="t-theme-light">Light</option>
-                    <option value="dark" id="t-theme-dark">Dark</option>
-                </select>
+        <button type="button" id="pvp-analysis" class="unified-badge pvp-analysis"></button>
+        <button type="button" id="comment" class="unified-badge status-badge" tabindex="-1" aria-hidden="true">EXCELLENT</button>
+      </div>
+
+      <div class="sliders-wrapper">
+        <div class="stat-group is-active">
+          <div class="stat-header">
+            <label class="stat-name" id="lbl-atk" for="atk-num">ATTACK</label>
+            <input type="number" id="atk-num" class="stat-val-input" min="0" max="15" step="1" value="15" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+          </div>
+          <div class="slider-container">
+            <div class="ruler" aria-hidden="true"></div>
+            <div class="slider-ui" aria-hidden="true">
+              <div class="segment seg-1"><div class="segment-fill" id="atk-fill-1"></div></div>
+              <div class="segment seg-2"><div class="segment-fill" id="atk-fill-2"></div></div>
+              <div class="segment seg-3"><div class="segment-fill" id="atk-fill-3"></div></div>
             </div>
-            
-            <div class="icon-btn-wrapper" title="更換語言 Language">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                </svg>
-                <select id="lang-select" onchange="manualChangeLang()">
-                    <option value="en">EN</option>
-                    <option value="zh-HK">繁體</option>
-                    <option value="zh-CN">簡体</option>
-                    <option value="ja">日本語</option>
-                    <option value="ko">한국어</option>
-                    <option value="es">Español</option>
-                    <option value="fr">Français</option>
-                </select>
-            </div>
+            <input type="range" id="atk-range" min="0" max="15" step="1" value="15" class="hidden-range" aria-label="ATTACK">
+          </div>
         </div>
+
+        <div class="stat-group">
+          <div class="stat-header">
+            <label class="stat-name" id="lbl-def" for="def-num">DEFENSE</label>
+            <input type="number" id="def-num" class="stat-val-input" min="0" max="15" step="1" value="15" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+          </div>
+          <div class="slider-container">
+            <div class="ruler" aria-hidden="true"></div>
+            <div class="slider-ui" aria-hidden="true">
+              <div class="segment seg-1"><div class="segment-fill" id="def-fill-1"></div></div>
+              <div class="segment seg-2"><div class="segment-fill" id="def-fill-2"></div></div>
+              <div class="segment seg-3"><div class="segment-fill" id="def-fill-3"></div></div>
+            </div>
+            <input type="range" id="def-range" min="0" max="15" step="1" value="15" class="hidden-range" aria-label="DEFENSE">
+          </div>
+        </div>
+
+        <div class="stat-group">
+          <div class="stat-header">
+            <label class="stat-name" id="lbl-hp" for="hp-num">HP</label>
+            <input type="number" id="hp-num" class="stat-val-input" min="0" max="15" step="1" value="15" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+          </div>
+          <div class="slider-container">
+            <div class="ruler" aria-hidden="true"></div>
+            <div class="slider-ui" aria-hidden="true">
+              <div class="segment seg-1"><div class="segment-fill" id="hp-fill-1"></div></div>
+              <div class="segment seg-2"><div class="segment-fill" id="hp-fill-2"></div></div>
+              <div class="segment seg-3"><div class="segment-fill" id="hp-fill-3"></div></div>
+            </div>
+            <input type="range" id="hp-range" min="0" max="15" step="1" value="15" class="hidden-range" aria-label="HP">
+          </div>
+        </div>
+      </div>
+
+      <div id="purify-hint" class="purify-hint" aria-live="polite"></div>
     </div>
 
-    <div class="content-grid">
-        <div class="col-right">
-            <div class="hero-grid">
-                <div class="total-label" id="t-iv-label">IV STATS</div>
-                <div class="massive-percent" id="percent-text">100<span class="pct-symbol">%</span></div>
-                <div class="total-stats" id="total-text">
-                    <span class="score-value" id="score-val">45</span>
-                    <span class="score-max">/ 45</span>
-                </div>
-                <div id="pvp-analysis" class="unified-badge pvp-analysis" onclick="openModal()"></div>
-                <div id="comment" class="unified-badge status-badge" onclick="openModal()">EXCELLENT</div>
-            </div>
-            
-            <div id="purify-hint" class="purify-hint"></div>
-        </div>
+    <div class="col-right">
+      <fieldset class="form-selector" id="form-fieldset" aria-label="Form">
+        <label>
+          <input type="radio" name="form" value="normal" checked>
+          <span id="t-normal">Normal</span>
+        </label>
+        <label>
+          <input type="radio" name="form" value="shadow">
+          <span id="t-shadow">Shadow</span>
+        </label>
+      </fieldset>
 
-        <div class="col-left">
-            <div class="controls-layout">
-                <div class="form-selector">
-                    <label>
-                        <input type="radio" name="form" value="normal" checked onchange="calculateIV()">
-                        <span id="t-normal">Normal</span>
-                    </label>
-                    <label>
-                        <input type="radio" name="form" value="shadow" onchange="calculateIV()">
-                        <span id="t-shadow">Shadow</span>
-                    </label>
-                </div>
-
-                <div class="sliders-wrapper">
-                    <div class="stat-group">
-                        <div class="stat-header">
-                            <div class="stat-name" id="lbl-atk">ATTACK</div>
-                            <input type="number" id="atk-num" class="stat-val-input" min="0" max="15" value="15" tabindex="1" inputmode="numeric" pattern="[0-9]*" onfocus="this.value=''" onblur="if(this.value===''){this.value='0'; syncFromInput('atk');}" oninput="syncFromInput('atk'); handleInputAdvance(event, 'atk', 'def')">
-                        </div>
-                        <div class="slider-container">
-                            <div class="ruler"></div>
-                            <div class="slider-ui">
-                                <div class="segment seg-1"><div class="segment-fill" id="atk-fill-1"></div></div>
-                                <div class="segment seg-2"><div class="segment-fill" id="atk-fill-2"></div></div>
-                                <div class="segment seg-3"><div class="segment-fill" id="atk-fill-3"></div></div>
-                            </div>
-                            <input type="range" id="atk-range" min="0" max="15" value="15" tabindex="-1" class="hidden-range" oninput="syncFromRange('atk')">
-                        </div>
-                    </div>
-                    
-                    <div class="stat-group">
-                        <div class="stat-header">
-                            <div class="stat-name" id="lbl-def">DEFENSE</div>
-                            <input type="number" id="def-num" class="stat-val-input" min="0" max="15" value="15" tabindex="2" inputmode="numeric" pattern="[0-9]*" onfocus="this.value=''" onblur="if(this.value===''){this.value='0'; syncFromInput('def');}" oninput="syncFromInput('def'); handleInputAdvance(event, 'def', 'hp')">
-                        </div>
-                        <div class="slider-container">
-                            <div class="ruler"></div>
-                            <div class="slider-ui">
-                                <div class="segment seg-1"><div class="segment-fill" id="def-fill-1"></div></div>
-                                <div class="segment seg-2"><div class="segment-fill" id="def-fill-2"></div></div>
-                                <div class="segment seg-3"><div class="segment-fill" id="def-fill-3"></div></div>
-                            </div>
-                            <input type="range" id="def-range" min="0" max="15" value="15" tabindex="-1" class="hidden-range" oninput="syncFromRange('def')">
-                        </div>
-                    </div>
-                    
-                    <div class="stat-group">
-                        <div class="stat-header">
-                            <div class="stat-name" id="lbl-hp">HP</div>
-                            <input type="number" id="hp-num" class="stat-val-input" min="0" max="15" value="15" tabindex="3" inputmode="numeric" pattern="[0-9]*" onfocus="this.value=''" onblur="if(this.value===''){this.value='0'; syncFromInput('hp');}" oninput="syncFromInput('hp'); handleInputAdvance(event, 'hp', 'end')">
-                        </div>
-                        <div class="slider-container">
-                            <div class="ruler"></div>
-                            <div class="slider-ui">
-                                <div class="segment seg-1"><div class="segment-fill" id="hp-fill-1"></div></div>
-                                <div class="segment seg-2"><div class="segment-fill" id="hp-fill-2"></div></div>
-                                <div class="segment seg-3"><div class="segment-fill" id="hp-fill-3"></div></div>
-                            </div>
-                            <input type="range" id="hp-range" min="0" max="15" value="15" tabindex="-1" class="hidden-range" oninput="syncFromRange('hp')">
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <section class="number-pad" id="number-pad" aria-label="Number pad">
+        <div class="pad-header" aria-hidden="true">
+          <span class="pad-active" id="pad-active-label">ATTACK</span>
+          <span class="pad-next" id="pad-next-label">&rarr; DEFENSE</span>
         </div>
+        <div class="pad-grid">
+          <button type="button" class="num-key" data-value="0" aria-label="Set Attack to 0" aria-pressed="false">0</button>
+          <button type="button" class="num-key" data-value="1" aria-label="Set Attack to 1" aria-pressed="false">1</button>
+          <button type="button" class="num-key" data-value="2" aria-label="Set Attack to 2" aria-pressed="false">2</button>
+          <button type="button" class="num-key" data-value="3" aria-label="Set Attack to 3" aria-pressed="false">3</button>
+          <button type="button" class="num-key" data-value="4" aria-label="Set Attack to 4" aria-pressed="false">4</button>
+          <button type="button" class="num-key" data-value="5" aria-label="Set Attack to 5" aria-pressed="false">5</button>
+          <button type="button" class="num-key" data-value="6" aria-label="Set Attack to 6" aria-pressed="false">6</button>
+          <button type="button" class="num-key" data-value="7" aria-label="Set Attack to 7" aria-pressed="false">7</button>
+          <button type="button" class="num-key" data-value="8" aria-label="Set Attack to 8" aria-pressed="false">8</button>
+          <button type="button" class="num-key" data-value="9" aria-label="Set Attack to 9" aria-pressed="false">9</button>
+          <button type="button" class="num-key" data-value="10" aria-label="Set Attack to 10" aria-pressed="false">10</button>
+          <button type="button" class="num-key" data-value="11" aria-label="Set Attack to 11" aria-pressed="false">11</button>
+          <button type="button" class="num-key" data-value="12" aria-label="Set Attack to 12" aria-pressed="false">12</button>
+          <button type="button" class="num-key" data-value="13" aria-label="Set Attack to 13" aria-pressed="false">13</button>
+          <button type="button" class="num-key" data-value="14" aria-label="Set Attack to 14" aria-pressed="false">14</button>
+          <button type="button" class="num-key is-max" data-value="15" aria-label="Set Attack to 15" aria-pressed="true">15</button>
+        </div>
+      </section>
+
+      <div class="copy-actions" role="group" aria-label="Copy IV">
+        <button type="button" class="copy-action-btn" id="copy-btn" data-copy="base" aria-label="Copy IV">
+          <svg class="copy-main-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <svg class="copy-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="copy-btn-label">Copy</span>
+        </button>
+        <button type="button" class="copy-action-btn" id="copy-sp-btn" data-copy="sp" aria-label="Copy IV with SP suffix">
+          <svg class="copy-main-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+          </svg>
+          <svg class="copy-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>SP</span>
+        </button>
+        <button type="button" class="copy-action-btn copy-action--shiny" id="copy-shiny-btn" data-copy="shiny" aria-label="Copy IV marked shiny (SHNY suffix)">
+          <svg class="copy-main-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+            <path d="M20 3v4"></path>
+            <path d="M22 5h-4"></path>
+            <path d="M4 17v2"></path>
+            <path d="M5 18H3"></path>
+          </svg>
+          <svg class="copy-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="shiny-btn-label">Shiny</span>
+        </button>
+      </div>
     </div>
+  </div>
+</main>
+
+<!-- Rating criteria modal -->
+<div id="info-modal" class="modal-overlay" aria-hidden="true">
+  <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button type="button" class="modal-close-btn" id="modal-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <h2 class="modal-title" id="m-title">Rating Criteria</h2>
+
+    <div class="criteria-list">
+      <div class="criteria-row">
+        <span class="unified-badge status-badge perfect modal-badge" id="m-hundo-badge">PERFECT IV</span>
+        <span class="criteria-desc" id="m-desc-hundo">Total Stats = 45 (15/15/15)</span>
+      </div>
+      <div class="criteria-row">
+        <span class="unified-badge status-badge excellent modal-badge" id="m-exc-badge">EXCELLENT</span>
+        <span class="criteria-desc" id="m-desc-exc">Total Stats ≥ 41 (≥ 91%)</span>
+      </div>
+      <div class="criteria-row">
+        <span class="unified-badge pvp-analysis highlight modal-badge" id="m-glul-badge">Great / Ultra potential</span>
+        <span class="criteria-desc" id="m-desc-glul">Atk ≤ 5, Def ≥ 12, HP ≥ 12</span>
+      </div>
+      <div class="criteria-row">
+        <span class="unified-badge pvp-analysis highlight modal-badge" id="m-mltop-badge">Master / Raid · Top tier</span>
+        <span class="criteria-desc" id="m-desc-mltop">Atk 15, Def ≥ 13, HP ≥ 13</span>
+      </div>
+      <div class="criteria-row">
+        <span class="unified-badge pvp-analysis modal-badge" id="m-mlusable-badge">Master / Raid · Usable</span>
+        <span class="criteria-desc" id="m-desc-mlusable">Atk 15 and total ≥ 40</span>
+      </div>
+      <div class="criteria-row">
+        <span class="unified-badge pvp-analysis modal-badge" id="m-raid-badge">Raid · Usable</span>
+        <span class="criteria-desc" id="m-desc-raid">Atk ≥ 14, total ≥ 37, Def ≥ 10, HP ≥ 10</span>
+      </div>
+      <div class="criteria-row">
+        <span class="unified-badge pvp-analysis high modal-badge" id="m-high-badge">High IV / collection</span>
+        <span class="criteria-desc" id="m-desc-high">Total ≥ 40, but Attack too low for Master League / raids</span>
+      </div>
+      <div class="criteria-row">
+        <span class="unified-badge pvp-analysis outline modal-badge" id="m-none-badge">Normal Stats</span>
+        <span class="criteria-desc" id="m-desc-none">Does not meet the criteria above</span>
+      </div>
+    </div>
+    <p class="criteria-note" id="m-note"></p>
+  </div>
 </div>
 
-<!-- 評分標準 Modal -->
-<div id="info-modal" class="modal-overlay" onclick="closeModal()">
-    <div class="modal-container" onclick="event.stopPropagation()">
-        <div class="modal-close-btn" onclick="closeModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-        </div>
-        
-        <div class="modal-title" id="m-title">評分標準</div>
-        
-        <div class="criteria-list">
-            <div class="criteria-row">
-                <div class="unified-badge status-badge perfect modal-badge" id="m-hundo-badge">PERFECT IV</div>
-                <div class="criteria-desc" id="m-desc-hundo">總數值 = 45 (15/15/15)</div>
-            </div>
-            <div class="criteria-row">
-                <div class="unified-badge status-badge excellent modal-badge" id="m-exc-badge">EXCELLENT</div>
-                <div class="criteria-desc" id="m-desc-exc">總數值 ≥ 41 (≥ 91%)</div>
-            </div>
-            <div class="criteria-row">
-                <div class="unified-badge pvp-analysis highlight modal-badge" id="m-glul-badge">超級 / 高級聯盟</div>
-                <div class="criteria-desc" id="m-desc-glul">攻擊 ≤ 5, 防禦及HP ≥ 12</div>
-            </div>
-            <div class="criteria-row">
-                <div class="unified-badge pvp-analysis highlight modal-badge" id="m-ml-badge">大師聯盟 / 團體戰</div>
-                <div class="criteria-desc" id="m-desc-ml">總數值 ≥ 40</div>
-            </div>
-            <div class="criteria-row">
-                <div class="unified-badge pvp-analysis outline modal-badge" id="m-none-badge">一般體質</div>
-                <div class="criteria-desc" id="m-desc-none">未達上述特定要求</div>
-            </div>
-        </div>
-    </div>
-</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-    function applyTheme() {
-        const theme = document.getElementById('theme-select').value;
-        const root = document.documentElement;
-        const appleIcon = document.getElementById('apple-icon');
-        let isDark = false;
-        
-        if (theme === 'dark') { isDark = true; } 
-        else if (theme === 'light') { isDark = false; } 
-        else { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) { isDark = true; } }
+(function () {
+  'use strict';
 
-        if (isDark) {
-            root.classList.add('dark-theme');
-            if(appleIcon) appleIcon.href = 'icon-dark.png';
-        } else {
-            root.classList.remove('dark-theme');
-            if(appleIcon) appleIcon.href = 'icon-light.png';
-        }
+  /* ---------- Safe storage (private mode / sandboxed iframes can throw) ---------- */
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* preference just won't persist */ }
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- i18n ---------- */
+  var langDict = {
+    'en': { ivLabel: "IV STATS", normal: "Normal", shadow: "Shadow", form: "Form", atk: "ATTACK", def: "DEFENSE", hp: "HP", hundo: "HUNDO", nundo: "NUNDO", good: "EXCELLENT", pTitle: "Purified", pAtk: "Atk", pDef: "Def", pHp: "HP", pTotal: "Total", pHundo: "100% Hundo", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", mTitle: "Rating Criteria", mDescHundo: "Total Stats = 45 (15/15/15)", padTitle: "Number pad", padSet: "Set {stat} to {value}", copied: "Copied: ", copyFailed: "Copy failed — please copy manually", pogoFailed: "Couldn't open Pokémon GO on this device", copyLabel: "Copy IV", themeLabel: "Theme", langLabel: "Language", pogoLabel: "Open Pokémon GO", closeLabel: "Close" },
+    'zh-HK': { ivLabel: "個體值", normal: "一般", shadow: "暗影", form: "形態", atk: "攻擊", def: "防禦", hp: "HP", hundo: "PERFECT IV", nundo: "ZERO IV", good: "EXCELLENT", pTitle: "淨化預測", pAtk: "攻", pDef: "防", pHp: "血", pTotal: "總計", pHundo: "淨化後完美", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", mTitle: "評分標準", mDescHundo: "總數值 = 45 (15/15/15)", padTitle: "數字鍵盤", padSet: "將{stat}設為 {value}", copied: "已複製: ", copyFailed: "複製失敗，請手動複製", pogoFailed: "呢部裝置開唔到 Pokémon GO", copyLabel: "複製 IV", themeLabel: "主題", langLabel: "語言", pogoLabel: "開啟 Pokémon GO", closeLabel: "關閉" },
+    'zh-CN': { ivLabel: "个体值", normal: "一般", shadow: "暗影", form: "形态", atk: "攻击", def: "防御", hp: "HP", hundo: "PERFECT IV", nundo: "ZERO IV", good: "EXCELLENT", pTitle: "净化预测", pAtk: "攻", pDef: "防", pHp: "血", pTotal: "总计", pHundo: "净化后完美", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", mTitle: "评分标准", mDescHundo: "总数值 = 45 (15/15/15)", padTitle: "数字键盘", padSet: "将{stat}设为 {value}", copied: "已复制: ", copyFailed: "复制失败，请手动复制", pogoFailed: "这台设备无法打开 Pokémon GO", copyLabel: "复制 IV", themeLabel: "主题", langLabel: "语言", pogoLabel: "打开 Pokémon GO", closeLabel: "关闭" },
+    'ja': { ivLabel: "個体値", normal: "通常", shadow: "シャドウ", form: "フォーム", atk: "攻撃", def: "防御", hp: "HP", hundo: "PERFECT", nundo: "ZERO", good: "EXCELLENT", pTitle: "ライト予測", pAtk: "攻", pDef: "防", pHp: "HP", pTotal: "合計", pHundo: "ライト化で100%", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", mTitle: "評価基準", mDescHundo: "合計 = 45 (15/15/15)", padTitle: "数字パッド", padSet: "{stat}を{value}に設定", copied: "コピー完了: ", copyFailed: "コピーに失敗しました。手動でコピーしてください", pogoFailed: "この端末では Pokémon GO を開けませんでした", copyLabel: "IVをコピー", themeLabel: "テーマ", langLabel: "言語", pogoLabel: "Pokémon GOを開く", closeLabel: "閉じる" },
+    'ko': { ivLabel: "개체값", normal: "일반", shadow: "그림자", form: "폼", atk: "공격", def: "방어", hp: "HP", hundo: "PERFECT IV", nundo: "ZERO IV", good: "EXCELLENT", pTitle: "정화 예측", pAtk: "공", pDef: "방", pHp: "체", pTotal: "총합", pHundo: "정화 시 100%", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", mTitle: "평가 기준", mDescHundo: "총합 = 45 (15/15/15)", padTitle: "숫자 패드", padSet: "{stat}: {value}로 설정", copied: "복사됨: ", copyFailed: "복사 실패 — 직접 복사해 주세요", pogoFailed: "이 기기에서는 Pokémon GO를 열 수 없습니다", copyLabel: "IV 복사", themeLabel: "테마", langLabel: "언어", pogoLabel: "Pokémon GO 열기", closeLabel: "닫기" },
+    'es': { ivLabel: "IVS", normal: "Normal", shadow: "Oscuro", form: "Forma", atk: "ATAQUE", def: "DEFENSA", hp: "PS", hundo: "PERFECTO", nundo: "CERO", good: "EXCELENTE", pTitle: "Purificado", pAtk: "Atq", pDef: "Def", pHp: "PS", pTotal: "Total", pHundo: "100% si se purifica", themeAuto: "Auto", themeLight: "Claro", themeDark: "Oscuro", mTitle: "Criterios", mDescHundo: "Total = 45 (15/15/15)", padTitle: "Teclado numérico", padSet: "Establecer {stat} en {value}", copied: "Copiado: ", copyFailed: "No se pudo copiar; cópialo manualmente", pogoFailed: "No se pudo abrir Pokémon GO en este dispositivo", copyLabel: "Copiar IV", themeLabel: "Tema", langLabel: "Idioma", pogoLabel: "Abrir Pokémon GO", closeLabel: "Cerrar" },
+    'fr': { ivLabel: "IVS", normal: "Normal", shadow: "Obscur", form: "Forme", atk: "ATTAQUE", def: "DÉFENSE", hp: "PV", hundo: "PARFAIT", nundo: "ZÉRO", good: "EXCELLENT", pTitle: "Purifié", pAtk: "Att", pDef: "Déf", pHp: "PV", pTotal: "Total", pHundo: "100% si purifié", themeAuto: "Auto", themeLight: "Clair", themeDark: "Sombre", mTitle: "Critères", mDescHundo: "Total = 45 (15/15/15)", padTitle: "Pavé numérique", padSet: "Définir {stat} sur {value}", copied: "Copié : ", copyFailed: "Échec de la copie ; copiez manuellement", pogoFailed: "Impossible d'ouvrir Pokémon GO sur cet appareil", copyLabel: "Copier les IV", themeLabel: "Thème", langLabel: "Langue", pogoLabel: "Ouvrir Pokémon GO", closeLabel: "Fermer" }
+  };
+
+  /* Revised rating criteria + copy-button labels, merged into langDict.
+     Suitability is judged from IVs alone, so labels say "potential" /
+     "usable" rather than promising a league rank: capped leagues reward
+     low Attack for stat product, Master League wants 15 Attack (CMP /
+     mirror priority), raids mainly want high Attack. */
+  var extraStrings = {
+    'en': { pvpGLUL: "Great / Ultra potential", pvpMLTop: "Master / Raid \u00B7 Top tier", pvpMLUsable: "Master / Raid \u00B7 Usable", pvpRaid: "Raid \u00B7 Usable", pvpHigh: "High IV / collection", pvpNone: "Normal Stats",
+      mDescExc: "Total 41\u201344 (91\u201398%) \u2014 overall IV quality only; not by itself Master League suitability",
+      mDescGLUL: "Atk \u2264 5, Def \u2265 12, HP \u2265 12 \u2014 capped leagues usually favour low Atk with high Def/HP for stat product",
+      mDescMLTop: "Atk 15, Def \u2265 13, HP \u2265 13",
+      mDescMLUsable: "Atk 15 and total \u2265 40 (below top tier)",
+      mDescRaid: "Atk \u2265 14, total \u2265 37, Def \u2265 10, HP \u2265 10 \u2014 14 Atk can work for raids, but Master League wants 15 Atk for CMP/mirror priority",
+      mDescHigh: "Total \u2265 40, but Attack too low for Master League / raids \u2014 keep for collection or other uses",
+      mDescNone: "Does not meet the criteria above",
+      mNote: "Rough guide from IVs alone. Species, moves, level and \u2014 in capped leagues \u2014 stat product/CP cap decide the real rank; a species that maxes below the CP cap may prefer 15/15/15, and breakpoints/CMP matter. A Shadow\u2019s raid damage bonus can make a lower-IV Shadow useful despite its label.",
+      copyBtn: "Copy", shinyBtn: "Shiny", copySpLabel: "Copy IV with SP suffix", copyShinyLabel: "Copy IV marked shiny (SHNY suffix)" },
+    'zh-HK': { pvpGLUL: "超級／高級聯盟潛力", pvpMLTop: "大師聯盟／團體戰 · 頂級", pvpMLUsable: "大師聯盟／團體戰 · 可用", pvpRaid: "團體戰 · 可用", pvpHigh: "高 IV／收藏", pvpNone: "一般體質",
+      mDescExc: "總數值 41–44（91–98%）— 只代表整體 IV 質素，本身不代表適合大師聯盟",
+      mDescGLUL: "攻擊 ≤5、防禦及 HP ≥12 — 有 CP 上限嘅聯盟通常以低攻高防血換取較高 stat product",
+      mDescMLTop: "攻擊 15、防禦 ≥13、HP ≥13",
+      mDescMLUsable: "攻擊 15 及總數值 ≥40（未達頂級）",
+      mDescRaid: "攻擊 ≥14、總數值 ≥37、防禦及 HP ≥10 — 14 攻打團體戰可用，但大師聯盟重視 15 攻嘅 CMP／鏡像對決優先",
+      mDescHigh: "總數值 ≥40，但攻擊太低，未適合大師聯盟／團體戰 — 可作收藏或其他用途",
+      mDescNone: "未達上述標準",
+      mNote: "標籤只按 IV 粗略判斷。實際排名視乎物種、招式、等級，以及有 CP 上限聯盟嘅 stat product／CP 上限；最高 CP 低過上限嘅物種可能以 15/15/15 最好，亦要考慮 breakpoints／CMP。暗影嘅團體戰傷害加成亦可令較低 IV 嘅暗影寶可夢仍然有用。",
+      copyBtn: "複製", shinyBtn: "閃光", copySpLabel: "複製 IV 加「 SP」", copyShinyLabel: "複製 IV 加「 閃」" },
+    'zh-CN': { pvpGLUL: "超级／高级联盟潜力", pvpMLTop: "大师联盟／团体战 · 顶级", pvpMLUsable: "大师联盟／团体战 · 可用", pvpRaid: "团体战 · 可用", pvpHigh: "高 IV／收藏", pvpNone: "一般体质",
+      mDescExc: "总数值 41–44（91–98%）— 只代表整体 IV 质素，本身不代表适合大师联盟",
+      mDescGLUL: "攻击 ≤5、防御及 HP ≥12 — 有 CP 上限的联盟通常以低攻高防血换取较高 stat product",
+      mDescMLTop: "攻击 15、防御 ≥13、HP ≥13",
+      mDescMLUsable: "攻击 15 及总数值 ≥40（未达顶级）",
+      mDescRaid: "攻击 ≥14、总数值 ≥37、防御及 HP ≥10 — 14 攻打团体战可用，但大师联盟重视 15 攻的 CMP／镜像对决优先",
+      mDescHigh: "总数值 ≥40，但攻击太低，未适合大师联盟／团体战 — 可作收藏或其他用途",
+      mDescNone: "未达上述标准",
+      mNote: "标签只按 IV 粗略判断。实际排名取决于物种、招式、等级，以及有 CP 上限联盟的 stat product／CP 上限；最高 CP 低于上限的物种可能以 15/15/15 最好，也要考虑 breakpoints／CMP。暗影的团体战伤害加成也可令较低 IV 的暗影宝可梦仍然有用。",
+      copyBtn: "复制", shinyBtn: "闪光", copySpLabel: "复制 IV 加「 SP」", copyShinyLabel: "复制 IV 加「 闪」" },
+    'ja': { pvpGLUL: "スーパー／ハイパー候補", pvpMLTop: "マスター／レイド・最上級", pvpMLUsable: "マスター／レイド・使用可", pvpRaid: "レイド・使用可", pvpHigh: "高個体値／コレクション", pvpNone: "通常個体",
+      mDescExc: "合計 41–44（91–98%）— 個体値全体の質のみで、マスター向きとは限りません",
+      mDescGLUL: "攻撃 ≤5、防御 ≥12、HP ≥12 — CP上限のあるリーグでは低攻撃・高防御/HPがステータス積で有利なことが多い",
+      mDescMLTop: "攻撃 15、防御 ≥13、HP ≥13",
+      mDescMLUsable: "攻撃 15 かつ合計 ≥40（最上級未満）",
+      mDescRaid: "攻撃 ≥14、合計 ≥37、防御 ≥10、HP ≥10 — 攻撃14はレイドでは使えますが、マスターではCMP/ミラー優先のため攻撃15が重要",
+      mDescHigh: "合計 ≥40 だが攻撃が低くマスター／レイド向きではない — コレクション等に",
+      mDescNone: "上記の基準を満たしていません",
+      mNote: "個体値だけによる大まかな目安です。実際の順位は種類・技・レベルと、CP上限リーグではステータス積/CP上限で決まります。最大CPが上限未満の種類は15/15/15が最適な場合もあり、ブレークポイント/CMPも重要です。シャドウのレイド火力ボーナスにより、個体値が低めでも有用な場合があります。",
+      copyBtn: "コピー", shinyBtn: "色違い", copySpLabel: "「 SP」付きでIVをコピー", copyShinyLabel: "「 色違い」付きでIVをコピー" },
+    'ko': { pvpGLUL: "슈퍼/하이퍼 리그 잠재력", pvpMLTop: "마스터 리그/레이드 · 최상급", pvpMLUsable: "마스터 리그/레이드 · 사용 가능", pvpRaid: "레이드 · 사용 가능", pvpHigh: "높은 개체값/소장용", pvpNone: "일반 개체",
+      mDescExc: "총합 41–44(91–98%) — 전체 개체값 품질일 뿐, 마스터 리그 적합성을 뜻하지는 않음",
+      mDescGLUL: "공격 ≤5, 방어 ≥12, HP ≥12 — CP 상한 리그에서는 낮은 공격·높은 방어/HP가 스탯 프로덕트에 유리한 경우가 많음",
+      mDescMLTop: "공격 15, 방어 ≥13, HP ≥13",
+      mDescMLUsable: "공격 15, 총합 ≥40(최상급 미만)",
+      mDescRaid: "공격 ≥14, 총합 ≥37, 방어 ≥10, HP ≥10 — 공격 14는 레이드에서 쓸 수 있지만 마스터 리그에서는 CMP/미러 우선권을 위해 공격 15가 중요",
+      mDescHigh: "총합 ≥40이지만 공격이 낮아 마스터 리그/레이드에는 부적합 — 소장 등 다른 용도",
+      mDescNone: "위 기준을 충족하지 않음",
+      mNote: "개체값만으로 본 대략적인 기준입니다. 실제 순위는 포켓몬 종류·기술·레벨과 CP 상한 리그의 스탯 프로덕트/CP 상한으로 결정됩니다. 최대 CP가 상한보다 낮은 종류는 15/15/15가 최적일 수 있고 브레이크포인트/CMP도 중요합니다. 그림자 포켓몬은 레이드 데미지 보너스로 개체값이 낮아도 유용할 수 있습니다.",
+      copyBtn: "복사", shinyBtn: "이로치", copySpLabel: "' SP'를 붙여 개체값 복사", copyShinyLabel: "' 이로치'를 붙여 개체값 복사" },
+    'es': { pvpGLUL: "Potencial Liga Super/Ultra", pvpMLTop: "Liga Master/Incursión · Élite", pvpMLUsable: "Liga Master/Incursión · Usable", pvpRaid: "Incursión · Usable", pvpHigh: "IV altos / colección", pvpNone: "IVs Normales",
+      mDescExc: "Total 41–44 (91–98%): solo calidad general de IV; no implica idoneidad para la Liga Master",
+      mDescGLUL: "Atq ≤ 5, Def ≥ 12, PS ≥ 12: en ligas con límite de PC suele favorecer un Atq bajo con Def/PS altos por el producto de estadísticas",
+      mDescMLTop: "Atq 15, Def ≥ 13, PS ≥ 13",
+      mDescMLUsable: "Atq 15 y total ≥ 40 (por debajo de élite)",
+      mDescRaid: "Atq ≥ 14, total ≥ 37, Def ≥ 10, PS ≥ 10: Atq 14 puede servir en incursiones, pero la Liga Master quiere Atq 15 por CMP/espejo",
+      mDescHigh: "Total ≥ 40, pero Ataque demasiado bajo para Liga Master/incursiones: colección u otros usos",
+      mDescNone: "No cumple los criterios anteriores",
+      mNote: "Guía aproximada solo por IV. La especie, los movimientos, el nivel y, en ligas con límite, el producto de estadísticas/límite de PC deciden el rango real; una especie cuyo PC máximo queda bajo el límite puede preferir 15/15/15, y importan los breakpoints/CMP. El bonus de daño en incursiones de un Oscuro puede hacerlo útil pese a IV más bajos.",
+      copyBtn: "Copiar", shinyBtn: "Variocolor", copySpLabel: "Copiar IV con sufijo SP", copyShinyLabel: "Copiar IV como variocolor (sufijo SHNY)" },
+    'fr': { pvpGLUL: "Potentiel Ligue Super/Hyper", pvpMLTop: "Ligue Master/Raid · Top", pvpMLUsable: "Ligue Master/Raid · Utilisable", pvpRaid: "Raid · Utilisable", pvpHigh: "IV élevés / collection", pvpNone: "IV Normaux",
+      mDescExc: "Total 41–44 (91–98 %) : qualité globale des IV seulement, sans garantir la Ligue Master",
+      mDescGLUL: "Att ≤ 5, Déf ≥ 12, PV ≥ 12 : en ligues plafonnées, une Att basse avec Déf/PV élevés favorise souvent le produit de stats",
+      mDescMLTop: "Att 15, Déf ≥ 13, PV ≥ 13",
+      mDescMLUsable: "Att 15 et total ≥ 40 (sous le top)",
+      mDescRaid: "Att ≥ 14, total ≥ 37, Déf ≥ 10, PV ≥ 10 : Att 14 peut suffire en raid, mais la Ligue Master veut Att 15 pour le CMP/miroir",
+      mDescHigh: "Total ≥ 40, mais Attaque trop basse pour la Ligue Master/les raids : collection ou autre usage",
+      mDescNone: "Ne répond pas aux critères ci-dessus",
+      mNote: "Guide approximatif d'après les seuls IV. L'espèce, les attaques, le niveau et, en ligues plafonnées, le produit de stats/plafond de PC décident du vrai rang ; une espèce dont le PC max reste sous le plafond peut préférer 15/15/15, et les breakpoints/CMP comptent. Le bonus de dégâts en raid d'un Obscur peut le rendre utile malgré des IV plus bas.",
+      copyBtn: "Copier", shinyBtn: "Chromatique", copySpLabel: "Copier les IV avec le suffixe SP", copyShinyLabel: "Copier les IV en chromatique (suffixe SHNY)" }
+  };
+  Object.keys(extraStrings).forEach(function (lang) {
+    var target = langDict[lang];
+    if (!target) return;
+    Object.keys(extraStrings[lang]).forEach(function (key) {
+      target[key] = extraStrings[lang][key];
+    });
+  });
+  var currentLang = 'en';
+  function t() { return langDict[currentLang] || langDict.en; }
+
+  /* ---------- State: authoritative values, so an emptied field mid-edit
+     never drops the total to 0. ---------- */
+  var STATS = ['atk', 'def', 'hp'];
+  var state = { atk: 15, def: 15, hp: 15 };
+  var activeStat = 'atk'; /* stat the desktop number pad edits */
+  function clamp(v) { return Math.max(0, Math.min(15, v)); }
+
+  /* ---------- Theme ---------- */
+  var ICONS = window.__ivIcons || {};
+  var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function applyTheme() {
+    var theme = $('theme-select').value;
+    var isDark = theme === 'dark' || (theme === 'auto' && darkQuery && darkQuery.matches);
+    document.documentElement.classList.toggle('dark-theme', !!isDark);
+    var meta = $('theme-color');
+    if (meta) meta.setAttribute('content', isDark ? '#000000' : '#d1d1d6');
+    var favicon = $('favicon');
+    if (favicon && ICONS.faviconDark) favicon.href = isDark ? ICONS.faviconDark : ICONS.faviconLight;
+    var appleIcon = $('apple-icon');
+    if (appleIcon && ICONS.appleDark) appleIcon.href = isDark ? ICONS.appleDark : ICONS.appleLight;
+  }
+  function onSystemThemeChange() {
+    if ($('theme-select').value === 'auto') applyTheme();
+  }
+  if (darkQuery) {
+    if (typeof darkQuery.addEventListener === 'function') {
+      darkQuery.addEventListener('change', onSystemThemeChange);
+    } else if (typeof darkQuery.addListener === 'function') {
+      darkQuery.addListener(onSystemThemeChange); /* old Safari */
     }
+  }
 
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-        if (document.getElementById('theme-select').value === 'auto') { applyTheme(); }
+  /* ---------- Language ---------- */
+  function applyLanguageStrings() {
+    var s = t();
+    document.body.classList.toggle('lang-western', ['en', 'es', 'fr'].indexOf(currentLang) !== -1);
+    document.documentElement.lang = currentLang;
+    $('t-iv-label').textContent = s.ivLabel;
+    $('t-normal').textContent = s.normal;
+    $('t-shadow').textContent = s.shadow;
+    $('form-fieldset').setAttribute('aria-label', s.form);
+    $('lbl-atk').textContent = s.atk;
+    $('lbl-def').textContent = s.def;
+    $('lbl-hp').textContent = s.hp;
+    $('atk-range').setAttribute('aria-label', s.atk);
+    $('def-range').setAttribute('aria-label', s.def);
+    $('hp-range').setAttribute('aria-label', s.hp);
+    $('t-theme-auto').textContent = s.themeAuto;
+    $('t-theme-light').textContent = s.themeLight;
+    $('t-theme-dark').textContent = s.themeDark;
+    $('m-title').textContent = s.mTitle;
+    $('m-hundo-badge').textContent = s.hundo;
+    $('m-desc-hundo').textContent = s.mDescHundo;
+    $('m-exc-badge').textContent = s.good;
+    $('m-desc-exc').textContent = s.mDescExc;
+    $('m-glul-badge').textContent = s.pvpGLUL;
+    $('m-desc-glul').textContent = s.mDescGLUL;
+    $('m-mltop-badge').textContent = s.pvpMLTop;
+    $('m-desc-mltop').textContent = s.mDescMLTop;
+    $('m-mlusable-badge').textContent = s.pvpMLUsable;
+    $('m-desc-mlusable').textContent = s.mDescMLUsable;
+    $('m-raid-badge').textContent = s.pvpRaid;
+    $('m-desc-raid').textContent = s.mDescRaid;
+    $('m-high-badge').textContent = s.pvpHigh;
+    $('m-desc-high').textContent = s.mDescHigh;
+    $('m-none-badge').textContent = s.pvpNone;
+    $('m-desc-none').textContent = s.mDescNone;
+    $('m-note').textContent = s.mNote;
+    $('copy-btn-label').textContent = s.copyBtn;
+    $('shiny-btn-label').textContent = s.shinyBtn;
+    $('copy-btn').setAttribute('aria-label', s.copyLabel);
+    $('copy-sp-btn').setAttribute('aria-label', s.copySpLabel);
+    $('copy-shiny-btn').setAttribute('aria-label', s.copyShinyLabel);
+    $('theme-select').setAttribute('aria-label', s.themeLabel);
+    $('lang-select').setAttribute('aria-label', s.langLabel);
+    $('brand-btn').setAttribute('aria-label', s.pogoLabel);
+    $('modal-close').setAttribute('aria-label', s.closeLabel);
+    calculateIV();
+  }
+  function detectLanguage() {
+    var saved = storageGet('ivCheckLang');
+    if (saved && langDict[saved]) return saved;
+    var browserLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+    if (browserLang.indexOf('zh') === 0) {
+      return (browserLang.indexOf('cn') !== -1 || browserLang.indexOf('hans') !== -1) ? 'zh-CN' : 'zh-HK';
+    }
+    if (browserLang.indexOf('ja') === 0) return 'ja';
+    if (browserLang.indexOf('ko') === 0) return 'ko';
+    if (browserLang.indexOf('es') === 0) return 'es';
+    if (browserLang.indexOf('fr') === 0) return 'fr';
+    return 'en';
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimeout = null;
+  function showToast(message) {
+    var toast = $('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- Modal (focus trap, Escape, focus return) ---------- */
+  var lastFocused = null;
+  function openModal() {
+    lastFocused = document.activeElement;
+    var modal = $('info-modal');
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    $('modal-close').focus();
+  }
+  function closeModal() {
+    var modal = $('info-modal');
+    if (!modal.classList.contains('active')) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    lastFocused = null;
+  }
+  $('info-modal').addEventListener('click', function (e) {
+    if (e.target === e.currentTarget) closeModal();
+  });
+  $('modal-close').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) {
+    var modal = $('info-modal');
+    if (!modal.classList.contains('active')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    var focusables = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    var list = [];
+    for (var i = 0; i < focusables.length; i++) {
+      if (!focusables[i].disabled && focusables[i].offsetParent !== null) list.push(focusables[i]);
+    }
+    if (!list.length) return;
+    var first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $('pvp-analysis').addEventListener('click', openModal);
+  $('comment').addEventListener('click', openModal);
+
+  /* ---------- Pokémon GO launch ---------- */
+  var pogoTimer = null;
+  function cancelPogoTimer() {
+    if (pogoTimer !== null) { clearTimeout(pogoTimer); pogoTimer = null; }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) cancelPogoTimer(); /* app opened: never toast on return */
+  });
+  window.addEventListener('pagehide', cancelPogoTimer);
+  $('brand-btn').addEventListener('click', function () {
+    var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    if (!isMobile) { showToast(t().pogoFailed); return; }
+    cancelPogoTimer();
+    pogoTimer = setTimeout(function () {
+      pogoTimer = null;
+      if (!document.hidden) showToast(t().pogoFailed);
+    }, 1800);
+    var a = document.createElement('a');
+    a.href = 'pokemongo://';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  /* ---------- Copy (Clipboard API first, checked fallback) ---------- */
+  var copyIconTimeout = null;
+  function copyText() {
+    var circled = ['⓪','①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⓯'];
+    var total = state.atk + state.def + state.hp;
+    var rounded = String(Math.round((total / 45) * 100));
+    /* Normal percentage digits, one space, then the three circled stat
+       digits (no superscript or % sign): "100 \u24EF\u24EF\u24EF", "93 \u246D\u24EF\u246C". */
+    return rounded + ' ' + circled[state.atk] + circled[state.def] + circled[state.hp];
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, 99999); } catch (e) { /* older engines */ }
+    var ok = false;
+    try { ok = document.execCommand('copy') === true; } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copySuffix(kind) {
+    /* Every suffix is preceded by one space after the circled stat digits.
+       Base is at most 7 chars ("100 \u24EF\u24EF\u24EF"), so each result stays within
+       Pok\u00E9mon GO's 12-character nickname limit:
+       " SP" = 10, " \u9583" / " \u95EA" (zh) = 9, " \u8272\u9055\u3044" / " \uC774\uB85C\uCE58" = 11,
+       " SHNY" (SHINY abbreviated, en/es/fr) = exactly 12. */
+    if (kind === 'sp') return ' SP';
+    if (kind === 'shiny') {
+      if (currentLang === 'zh-HK') return ' \u9583';
+      if (currentLang === 'zh-CN') return ' \u95EA';
+      if (currentLang === 'ja') return ' \u8272\u9055\u3044';
+      if (currentLang === 'ko') return ' \uC774\uB85C\uCE58';
+      return ' SHNY';
+    }
+    return '';
+  }
+  function showCopySuccess(text, btn) {
+    var buttons = document.querySelectorAll('.copy-action-btn');
+    for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('is-copied');
+    if (btn) btn.classList.add('is-copied');
+    showToast(t().copied + text);
+    clearTimeout(copyIconTimeout);
+    copyIconTimeout = setTimeout(function () {
+      for (var j = 0; j < buttons.length; j++) buttons[j].classList.remove('is-copied');
+    }, 1800);
+  }
+  var copyButtons = document.querySelectorAll('.copy-action-btn');
+  for (var cb = 0; cb < copyButtons.length; cb++) {
+    copyButtons[cb].addEventListener('click', function () {
+      var btn = this;
+      var text = copyText() + copySuffix(btn.getAttribute('data-copy'));
+      function done(ok) {
+        if (ok) showCopySuccess(text, btn);
+        else showToast(t().copyFailed);
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          function () { done(true); },
+          function () { done(fallbackCopy(text)); }
+        );
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+  }
+
+  /* ---------- Stat inputs & sliders ---------- */
+  function setStat(stat, value, updateNumberField) {
+    state[stat] = clamp(value);
+    $(stat + '-range').value = state[stat];
+    if (updateNumberField) $(stat + '-num').value = state[stat];
+    updateVisuals(stat);
+    calculateIV();
+  }
+  function updateVisuals(stat) {
+    var val = state[stat];
+    var numInput = $(stat + '-num');
+    var label = $('lbl-' + stat);
+    var range = $(stat + '-range');
+    var fills = [$(stat + '-fill-1'), $(stat + '-fill-2'), $(stat + '-fill-3')];
+    var widths = [
+      Math.max(0, Math.min(val, 5)) / 5 * 100,
+      Math.max(0, Math.min(val - 5, 5)) / 5 * 100,
+      Math.max(0, Math.min(val - 10, 5)) / 5 * 100
+    ];
+    for (var i = 0; i < 3; i++) fills[i].style.width = widths[i] + '%';
+    fills[0].style.borderRadius = widths[0] === 100 ? '7px 0 0 7px' : '7px';
+    fills[1].style.borderRadius = widths[1] === 100 ? '0' : '0 7px 7px 0';
+    fills[2].style.borderRadius = '0 7px 7px 0';
+
+    var color;
+    if (val === 15) {
+      color = 'var(--fill-max)';
+      numInput.style.color = 'var(--accent-color)';
+      label.style.color = 'var(--accent-color)';
+      range.classList.add('maxed');
+    } else {
+      numInput.style.color = 'var(--text-main)';
+      label.style.color = 'var(--text-main)';
+      range.classList.remove('maxed');
+      if (val >= 11) color = 'var(--fill-high)';
+      else if (val >= 6) color = 'var(--fill-mid)';
+      else color = 'var(--fill-low)';
+    }
+    for (var j = 0; j < 3; j++) fills[j].style.backgroundColor = color;
+  }
+
+  function advanceFrom(stat) {
+    var idx = STATS.indexOf(stat);
+    if (idx === STATS.length - 1) {
+      if (document.activeElement) document.activeElement.blur();
+    } else {
+      var next = $(STATS[idx + 1] + '-num');
+      next.focus();
+      setTimeout(function () { try { next.select(); } catch (e) {} }, 10);
+    }
+  }
+  function commitField(stat) {
+    /* Empty / invalid on leave: restore the current value, never 0. */
+    $(stat + '-num').value = state[stat];
+  }
+
+  STATS.forEach(function (stat, idx) {
+    var num = $(stat + '-num');
+    var range = $(stat + '-range');
+    var group = document.querySelectorAll('.stat-group')[idx];
+
+    if (group) {
+      group.addEventListener('focusin', function () { setActiveStat(stat); });
+      group.addEventListener('pointerdown', function () { setActiveStat(stat); });
+    }
+    range.addEventListener('input', function () {
+      setActiveStat(stat);
+      setStat(stat, parseInt(range.value, 10) || 0, true);
     });
 
-    const langDict = {
-        'en': { ivLabel: "IV STATS", normal: "Normal", shadow: "Shadow", atk: "ATTACK", def: "DEFENSE", hp: "HP", hundo: "HUNDO", nundo: "NUNDO", good: "EXCELLENT", pTitle: "Purified", pAtk: "Atk", pDef: "Def", pHp: "HP", pTotal: "Total", pHundo: "100% Hundo", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", pvpGLUL: "Great / Ultra League", pvpML: "Master / Raid", pvpNone: "Normal Stats", mTitle: "Rating Criteria", mDescHundo: "Total Stats = 45 (15/15/15)", mDescExc: "Total Stats ≥ 41 (≥ 91%)", mDescGLUL: "Atk ≤ 5, Def ≥ 12, HP ≥ 12", mDescML: "Total Stats ≥ 40", mDescNone: "Does not meet specific criteria" },
-        'zh-HK': { ivLabel: "個體值", normal: "一般", shadow: "暗影", atk: "攻擊", def: "防禦", hp: "HP", hundo: "PERFECT IV", nundo: "ZERO IV", good: "EXCELLENT", pTitle: "淨化預測", pAtk: "攻", pDef: "防", pHp: "血", pTotal: "總計", pHundo: "淨化後完美", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", pvpGLUL: "超級 / 高級聯盟", pvpML: "大師聯盟 / 團體戰", pvpNone: "一般體質", mTitle: "評分標準", mDescHundo: "總數值 = 45 (15/15/15)", mDescExc: "總數值 ≥ 41 (≥ 91%)", mDescGLUL: "攻擊 ≤ 5, 防禦及HP ≥ 12", mDescML: "總數值 ≥ 40", mDescNone: "未達上述特定要求" },
-        'zh-CN': { ivLabel: "个体值", normal: "一般", shadow: "暗影", atk: "攻击", def: "防御", hp: "HP", hundo: "PERFECT IV", nundo: "ZERO IV", good: "EXCELLENT", pTitle: "净化预测", pAtk: "攻", pDef: "防", pHp: "血", pTotal: "总计", pHundo: "净化后完美", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", pvpGLUL: "超级 / 高级联盟", pvpML: "大师联盟 / 团体战", pvpNone: "一般体质", mTitle: "评分标准", mDescHundo: "总数值 = 45 (15/15/15)", mDescExc: "总数值 ≥ 41 (≥ 91%)", mDescGLUL: "攻击 ≤ 5, 防御及HP ≥ 12", mDescML: "总数值 ≥ 40", mDescNone: "未达上述特定要求" },
-        'ja': { ivLabel: "個体値", normal: "通常", shadow: "シャドウ", atk: "攻撃", def: "防御", hp: "HP", hundo: "PERFECT", nundo: "ZERO", good: "EXCELLENT", pTitle: "ライト予測", pAtk: "攻", pDef: "防", pHp: "HP", pTotal: "合計", pHundo: "ライト化で100%", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", pvpGLUL: "スーパー / ハイパー", pvpML: "マスター / レイド", pvpNone: "通常個体", mTitle: "評価基準", mDescHundo: "合計 = 45 (15/15/15)", mDescExc: "合計 ≥ 41 (≥ 91%)", mDescGLUL: "攻撃 ≤ 5, 防御 ≥ 12, HP ≥ 12", mDescML: "合計 ≥ 40", mDescNone: "特定の基準を満たしていません" },
-        'ko': { ivLabel: "개체값", normal: "일반", shadow: "그림자", atk: "공격", def: "방어", hp: "HP", hundo: "PERFECT IV", nundo: "ZERO IV", good: "EXCELLENT", pTitle: "정화 예측", pAtk: "공", pDef: "방", pHp: "체", pTotal: "총합", pHundo: "정화 시 100%", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark", pvpGLUL: "슈퍼 / 하이퍼 리그", pvpML: "마스터 리그 / 레이드", pvpNone: "일반 개체", mTitle: "평가 기준", mDescHundo: "총합 = 45 (15/15/15)", mDescExc: "총합 ≥ 41 (≥ 91%)", mDescGLUL: "공격 ≤ 5, 방어 ≥ 12, HP ≥ 12", mDescML: "총합 ≥ 40", mDescNone: "특정 기준을 충족하지 않음" },
-        'es': { ivLabel: "IVS", normal: "Normal", shadow: "Oscuro", atk: "ATAQUE", def: "DEFENSA", hp: "PS", hundo: "PERFECTO", nundo: "CERO", good: "EXCELENTE", pTitle: "Purificado", pAtk: "Atq", pDef: "Def", pHp: "PS", pTotal: "Total", pHundo: "100% si se purifica", themeAuto: "Auto", themeLight: "Claro", themeDark: "Oscuro", pvpGLUL: "Liga Super / Ultra", pvpML: "Liga Master / Incursión", pvpNone: "IVs Normales", mTitle: "Criterios", mDescHundo: "Total = 45 (15/15/15)", mDescExc: "Total ≥ 41 (≥ 91%)", mDescGLUL: "Atq ≤ 5, Def ≥ 12, PS ≥ 12", mDescML: "Total ≥ 40", mDescNone: "No cumple criterios específicos" },
-        'fr': { ivLabel: "IVS", normal: "Normal", shadow: "Obscur", atk: "ATTAQUE", def: "DÉFENSE", hp: "PV", hundo: "PARFAIT", nundo: "ZÉRO", good: "EXCELLENT", pTitle: "Purifié", pAtk: "Att", pDef: "Déf", pHp: "PV", pTotal: "Total", pHundo: "100% si purifié", themeAuto: "Auto", themeLight: "Clair", themeDark: "Sombre", pvpGLUL: "Ligue Super / Hyper", pvpML: "Ligue Master / Raid", pvpNone: "IV Normaux", mTitle: "Critères", mDescHundo: "Total = 45 (15/15/15)", mDescExc: "Total ≥ 41 (≥ 91%)", mDescGLUL: "Att ≤ 5, Déf ≥ 12, PV ≥ 12", mDescML: "Total ≥ 40", mDescNone: "Ne répond pas aux critères spécifiques" }
-    };
-    
-    let currentLang = 'en';
+    num.addEventListener('focus', function () {
+      /* Select the existing value instead of clearing it: a stray tap
+         can no longer wipe 15 down to 0. */
+      setTimeout(function () { try { num.select(); } catch (e) {} }, 0);
+    });
+    num.addEventListener('input', function () {
+      var raw = num.value.trim();
+      if (raw === '') return; /* mid-edit: keep last value and total */
+      var parsed = parseInt(raw, 10);
+      if (isNaN(parsed)) return;
+      var clamped = clamp(parsed);
+      setStat(stat, clamped, false);
+      if (parsed !== clamped) num.value = clamped;
+      if (raw.length >= 2) {
+        /* Two digits entered: commit display then move on. */
+        num.value = state[stat];
+        setTimeout(function () { advanceFrom(stat); }, 10);
+      }
+    });
+    num.addEventListener('blur', function () { commitField(stat); });
+    /* Bound exactly once per field — no accumulating listeners. */
+    num.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitField(stat);
+        advanceFrom(stat);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setStat(stat, state[stat] + 1, true);
+        try { num.select(); } catch (err) {}
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setStat(stat, state[stat] - 1, true);
+        try { num.select(); } catch (err) {}
+      }
+    });
+  });
 
-    function initLanguage() {
-        let savedLang = localStorage.getItem('ivCheckLang');
-        if (savedLang && langDict[savedLang]) {
-            document.getElementById('lang-select').value = savedLang;
-            currentLang = savedLang;
-            applyLanguageStrings();
-        } else {
-            autoDetectLanguage();
-        }
+  var formRadios = document.querySelectorAll('input[name="form"]');
+  for (var r = 0; r < formRadios.length; r++) {
+    formRadios[r].addEventListener('change', calculateIV);
+  }
+
+
+  /* ---------- Desktop number pad ---------- */
+  function syncNumberPad() {
+    var pad = $('number-pad');
+    if (!pad) return;
+    var s = t();
+    var next = STATS[(STATS.indexOf(activeStat) + 1) % STATS.length];
+    pad.setAttribute('aria-label', s.padTitle);
+    $('pad-active-label').textContent = s[activeStat];
+    $('pad-next-label').textContent = '\u2192 ' + s[next];
+    var groups = document.querySelectorAll('.stat-group');
+    for (var g = 0; g < groups.length; g++) {
+      groups[g].classList.toggle('is-active', STATS[g] === activeStat);
+    }
+    var keys = pad.querySelectorAll('.num-key');
+    for (var i = 0; i < keys.length; i++) {
+      var v = parseInt(keys[i].getAttribute('data-value'), 10);
+      var isCurrent = v === state[activeStat];
+      keys[i].classList.toggle('is-current', isCurrent);
+      keys[i].setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      keys[i].setAttribute('aria-label',
+        s.padSet.replace('{stat}', s[activeStat]).replace('{value}', String(v)));
+    }
+  }
+  function setActiveStat(stat) {
+    if (STATS.indexOf(stat) === -1) return;
+    activeStat = stat;
+    syncNumberPad();
+  }
+  (function bindNumberPad() {
+    var keys = document.querySelectorAll('#number-pad .num-key');
+    for (var i = 0; i < keys.length; i++) {
+      keys[i].addEventListener('click', function () {
+        var value = parseInt(this.getAttribute('data-value'), 10);
+        setStat(activeStat, value, true);
+        /* Advance so three clicks enter a full spread, then wrap to Attack.
+           Focus stays on the clicked key for rapid entry. */
+        setActiveStat(STATS[(STATS.indexOf(activeStat) + 1) % STATS.length]);
+      });
+    }
+  })();
+
+  /* ---------- Calculation ---------- */
+  function formatPercent(total) {
+    var pct = ((total / 45) * 100).toFixed(1);
+    return pct.slice(-2) === '.0' ? String(parseInt(pct, 10)) : pct;
+  }
+  function calculateIV() {
+    var s = t();
+    var atk = state.atk, def = state.def, hp = state.hp;
+    var total = atk + def + hp;
+    var formEl = document.querySelector('input[name="form"]:checked');
+    var form = formEl ? formEl.value : 'normal';
+
+    var scoreColor = total === 45 ? 'var(--accent-color)' : 'var(--text-main)';
+    $('total-text').innerHTML =
+      '<span class="score-value" style="color: ' + scoreColor + '">' + total + '</span>' +
+      '<span class="score-max">/ 45</span>';
+
+    var pctEl = $('percent-text');
+    pctEl.innerHTML = formatPercent(total) + '<span class="pct-symbol">%</span>';
+    pctEl.style.color = total === 45 ? 'var(--accent-color)' : 'var(--text-main)';
+
+    var comment = $('comment');
+    comment.className = 'unified-badge status-badge';
+    if (total === 45) {
+      comment.textContent = s.hundo;
+      comment.classList.add('show', 'perfect');
+    } else if (total === 0) {
+      comment.textContent = s.nundo;
+      comment.classList.add('show');
+    } else if (total >= 41) { /* EXCELLENT threshold, matches the modal */
+      comment.textContent = s.good;
+      comment.classList.add('show', 'excellent');
+    } else {
+      comment.textContent = s.good;
+    }
+    var commentVisible = comment.classList.contains('show');
+    comment.tabIndex = commentVisible ? 0 : -1;
+    comment.setAttribute('aria-hidden', commentVisible ? 'false' : 'true');
+
+    /* Suitability from IVs alone, in priority order. Attack is the gate
+       for Master League (15 for CMP/mirror) and raids; a high total with
+       low Attack (e.g. 10/15/15) is collection material, not Master. */
+    var pvp = $('pvp-analysis');
+    pvp.className = 'unified-badge pvp-analysis';
+    if (atk <= 5 && def >= 12 && hp >= 12) {
+      pvp.textContent = s.pvpGLUL; pvp.classList.add('highlight');
+    } else if (atk === 15 && def >= 13 && hp >= 13) {
+      pvp.textContent = s.pvpMLTop; pvp.classList.add('highlight');
+    } else if (atk === 15 && total >= 40) {
+      pvp.textContent = s.pvpMLUsable;
+    } else if (atk >= 14 && total >= 37 && def >= 10 && hp >= 10) {
+      pvp.textContent = s.pvpRaid;
+    } else if (total >= 40) {
+      pvp.textContent = s.pvpHigh; pvp.classList.add('high');
+    } else {
+      pvp.textContent = s.pvpNone; pvp.classList.add('outline');
     }
 
-    function autoDetectLanguage() {
-        let browserLang = (navigator.language || navigator.userLanguage).toLowerCase();
-        let targetLang = 'en'; 
-        if (browserLang.startsWith('zh')) { targetLang = (browserLang.includes('cn') || browserLang.includes('hans')) ? 'zh-CN' : 'zh-HK'; } 
-        else if (browserLang.startsWith('ja')) { targetLang = 'ja'; } 
-        else if (browserLang.startsWith('ko')) { targetLang = 'ko'; } 
-        else if (browserLang.startsWith('es')) { targetLang = 'es'; } 
-        else if (browserLang.startsWith('fr')) { targetLang = 'fr'; }
-        
-        document.getElementById('lang-select').value = targetLang;
-        currentLang = targetLang;
-        applyLanguageStrings();
+    var hint = $('purify-hint');
+    if (form === 'shadow') {
+      var pAtk = Math.min(15, atk + 2);
+      var pDef = Math.min(15, def + 2);
+      var pHp = Math.min(15, hp + 2);
+      var pTotal = pAtk + pDef + pHp;
+      var isPerfect = pTotal === 45;
+      hint.innerHTML =
+        '<div class="purify-left">' +
+          '<div class="purify-title">' + s.pTitle + '</div>' +
+          '<div class="purify-pct" style="color: ' + (isPerfect ? 'var(--accent-color)' : 'var(--text-main)') + '">' +
+            formatPercent(pTotal) + '<span class="purify-pct-symbol">%</span></div>' +
+        '</div>' +
+        '<div class="purify-right">' +
+          '<div class="purify-stats">' + s.pAtk + ' <b>' + pAtk + '</b> / ' + s.pDef + ' <b>' + pDef + '</b> / ' + s.pHp + ' <b>' + pHp + '</b></div>' +
+          '<div class="purify-stats purify-total-hint">(' + s.pTotal + ': <b>' + pTotal + '</b>/45)</div>' +
+          (isPerfect && total < 45 ? '<div class="purify-hundo">' + s.pHundo + '</div>' : '') +
+        '</div>';
+      hint.classList.add('show');
+    } else {
+      hint.classList.remove('show');
     }
+    syncNumberPad();
+  }
 
-    function manualChangeLang() {
-        currentLang = document.getElementById('lang-select').value;
-        localStorage.setItem('ivCheckLang', currentLang);
-        applyLanguageStrings();
-    }
+  /* ---------- Selectors ---------- */
+  $('theme-select').addEventListener('change', function () {
+    storageSet('ivCheckTheme', this.value);
+    applyTheme();
+  });
+  $('lang-select').addEventListener('change', function () {
+    currentLang = this.value;
+    storageSet('ivCheckLang', currentLang);
+    applyLanguageStrings();
+  });
 
-    function applyLanguageStrings() {
-        const westernLangs = ['en', 'es', 'fr'];
-        document.body.className = westernLangs.includes(currentLang) ? 'lang-western' : ''; 
-        
-        let t = langDict[currentLang];
-        document.getElementById('t-iv-label').innerText = t.ivLabel; 
-        document.getElementById('t-normal').innerText = t.normal;
-        document.getElementById('t-shadow').innerText = t.shadow;
-        document.getElementById('lbl-atk').innerText = t.atk;
-        document.getElementById('lbl-def').innerText = t.def;
-        document.getElementById('lbl-hp').innerText = t.hp;
-        document.getElementById('t-theme-auto').innerText = t.themeAuto;
-        document.getElementById('t-theme-light').innerText = t.themeLight;
-        document.getElementById('t-theme-dark').innerText = t.themeDark;
-        
-        document.getElementById('m-title').innerText = t.mTitle;
-        document.getElementById('m-hundo-badge').innerText = t.hundo;
-        document.getElementById('m-desc-hundo').innerText = t.mDescHundo;
-        document.getElementById('m-exc-badge').innerText = t.good;
-        document.getElementById('m-desc-exc').innerText = t.mDescExc;
-        document.getElementById('m-glul-badge').innerText = t.pvpGLUL;
-        document.getElementById('m-desc-glul').innerText = t.mDescGLUL;
-        document.getElementById('m-ml-badge').innerText = t.pvpML;
-        document.getElementById('m-desc-ml').innerText = t.mDescML;
-        document.getElementById('m-none-badge').innerText = t.pvpNone;
-        document.getElementById('m-desc-none').innerText = t.mDescNone;
+  /* ---------- Init: script sits at the end of body, so the DOM is ready;
+     no waiting on window load / icon resources. ---------- */
+  var savedTheme = window.__ivThemePref || storageGet('ivCheckTheme') || 'auto';
+  if (['auto', 'light', 'dark'].indexOf(savedTheme) === -1) savedTheme = 'auto';
+  $('theme-select').value = savedTheme;
+  applyTheme();
 
-        calculateIV(); 
-    }
+  currentLang = detectLanguage();
+  $('lang-select').value = currentLang;
 
-    function openModal() { document.getElementById('info-modal').classList.add('active'); }
-    function closeModal() { document.getElementById('info-modal').classList.remove('active'); }
-
-    function launchPokemonGo() {
-        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (isMobile) {
-            let a = document.createElement('a');
-            a.href = "pokemongo://"; 
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-    }
-
-    function handleInputAdvance(event, currentStat, nextStat) {
-        let inputEl = document.getElementById(currentStat + '-num');
-        inputEl.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); advanceToNext(nextStat); }
-        }, { once: true }); 
-
-        if (inputEl.value.length >= 2) {
-            setTimeout(() => { advanceToNext(nextStat); }, 10);
-        }
-    }
-
-    function advanceToNext(nextStat) {
-        if (nextStat === 'end') { document.activeElement.blur(); } 
-        else {
-            let nextInput = document.getElementById(nextStat + '-num');
-            if(nextInput) { nextInput.focus(); setTimeout(() => nextInput.select(), 10); }
-        }
-    }
-
-    function syncFromInput(stat) {
-        let numInput = document.getElementById(stat + '-num');
-        let rangeInput = document.getElementById(stat + '-range');
-        let rawVal = parseInt(numInput.value);
-        let val = isNaN(rawVal) ? 0 : rawVal; 
-        
-        if (val > 15) { val = 15; numInput.value = 15; }
-        if (val < 0) { val = 0; numInput.value = 0; }
-        
-        rangeInput.value = val;
-        updateVisuals(stat, val, numInput);
-    }
-
-    function syncFromRange(stat) {
-        let numInput = document.getElementById(stat + '-num');
-        let rangeInput = document.getElementById(stat + '-range');
-        let val = parseInt(rangeInput.value);
-        
-        numInput.value = val;
-        updateVisuals(stat, val, numInput);
-    }
-
-    function updateVisuals(stat, val, numInput) {
-        const labelRow = document.getElementById('lbl-' + stat);
-        const rangeInput = document.getElementById(stat + '-range');
-        
-        const fill1 = document.getElementById(stat + '-fill-1');
-        const fill2 = document.getElementById(stat + '-fill-2');
-        const fill3 = document.getElementById(stat + '-fill-3');
-        
-        let w1 = Math.max(0, Math.min(val, 5)) / 5 * 100;
-        let w2 = Math.max(0, Math.min(val - 5, 5)) / 5 * 100;
-        let w3 = Math.max(0, Math.min(val - 10, 5)) / 5 * 100;
-
-        fill1.style.width = w1 + '%';
-        fill2.style.width = w2 + '%';
-        fill3.style.width = w3 + '%';
-        
-        fill1.style.borderRadius = w1 === 100 ? '7px 0 0 7px' : '7px';
-        fill2.style.borderRadius = w2 === 100 ? '0' : '0 7px 7px 0';
-        fill3.style.borderRadius = '0 7px 7px 0'; 
-
-        rangeInput.classList.remove('maxed');
-        let color = '';
-        
-        if (val === 15) {
-            color = 'var(--fill-max)';
-            numInput.style.color = 'var(--accent-color)';
-            labelRow.style.color = 'var(--accent-color)';
-            rangeInput.classList.add('maxed');
-        } else {
-            numInput.style.color = 'var(--text-main)';
-            labelRow.style.color = 'var(--text-main)';
-            if (val >= 11) color = 'var(--fill-high)';
-            else if (val >= 6) color = 'var(--fill-mid)';
-            else color = 'var(--fill-low)';
-        }
-
-        fill1.style.backgroundColor = color;
-        fill2.style.backgroundColor = color;
-        fill3.style.backgroundColor = color;
-
-        calculateIV(); 
-    }
-
-    function calculateIV() {
-        let atk = parseInt(document.getElementById('atk-num').value) || 0;
-        let def = parseInt(document.getElementById('def-num').value) || 0;
-        let hp = parseInt(document.getElementById('hp-num').value) || 0;
-        let form = document.querySelector('input[name="form"]:checked').value;
-        let t = langDict[currentLang]; 
-
-        let total = atk + def + hp;
-        let percentage = ((total / 45) * 100).toFixed(1);
-
-        let scoreColor = total === 45 ? 'var(--accent-color)' : 'var(--text-main)';
-        document.getElementById('total-text').innerHTML = `
-            <span class="score-value" style="color: ${scoreColor}">${total}</span>
-            <span class="score-max">/ 45</span>
-        `;
-        
-        let displayPercent = percentage.endsWith('.0') ? parseInt(percentage) : percentage;
-        let pctTextEl = document.getElementById('percent-text');
-        pctTextEl.innerHTML = displayPercent + '<span class="pct-symbol">%</span>';
-
-        if (total === 45) { pctTextEl.style.color = 'var(--accent-color)'; } 
-        else { pctTextEl.style.color = 'var(--text-main)'; }
-
-        let commentDiv = document.getElementById('comment');
-        commentDiv.className = 'unified-badge status-badge'; 
-        
-        if (total === 45) {
-            commentDiv.innerHTML = t.hundo; commentDiv.classList.add('show', 'perfect');
-        } else if (total === 0) {
-            commentDiv.innerHTML = t.nundo; commentDiv.classList.add('show');
-        } else if (percentage >= 90) {
-            commentDiv.innerHTML = t.good; commentDiv.classList.add('show', 'excellent');
-        } else {
-            commentDiv.innerHTML = t.good; commentDiv.classList.remove('show');
-        }
-
-        let pvpDiv = document.getElementById('pvp-analysis');
-        let pvpText = "";
-        let isGLUL = (atk <= 5 && def >= 12 && hp >= 12);
-        let isML = (total >= 40);
-
-        pvpDiv.className = 'unified-badge pvp-analysis'; 
-        if (isGLUL) { pvpText = t.pvpGLUL; pvpDiv.classList.add('highlight'); } 
-        else if (isML) { pvpText = t.pvpML; pvpDiv.classList.add('highlight'); } 
-        else { pvpText = t.pvpNone; pvpDiv.classList.add('outline'); }
-        
-        pvpDiv.innerHTML = pvpText;
-
-        let purifyHintDiv = document.getElementById('purify-hint');
-        if (form === 'shadow') {
-            let pAtk = Math.min(15, atk + 2); let pDef = Math.min(15, def + 2); let pHp = Math.min(15, hp + 2);
-            let pTotal = pAtk + pDef + pHp; let pPercent = ((pTotal / 45) * 100).toFixed(1);
-            let pDisplayPercent = pPercent.endsWith('.0') ? parseInt(pPercent) : pPercent;
-            
-            let isPerfect = pTotal === 45;
-
-            let hintText = `
-                <div class="purify-left">
-                    <div class="purify-title">${t.pTitle}</div>
-                    <div class="purify-pct" style="color: ${isPerfect ? 'var(--accent-color)' : 'var(--text-main)'}">${pDisplayPercent}<span class="purify-pct-symbol">%</span></div>
-                </div>
-                <div class="purify-right">
-                    <div class="purify-stats">${t.pAtk} <b>${pAtk}</b> / ${t.pDef} <b>${pDef}</b> / ${t.pHp} <b>${pHp}</b></div>
-                    <div class="purify-stats purify-total-hint">(${t.pTotal}: <b>${pTotal}</b>/45)</div>
-                    ${isPerfect && total < 45 ? `<div class="purify-hundo">${t.pHundo}</div>` : ''}
-                </div>
-            `;
-            purifyHintDiv.innerHTML = hintText; purifyHintDiv.classList.add('show');
-        } else { purifyHintDiv.classList.remove('show'); }
-    }
-
-    window.onload = function() {
-        applyTheme();
-        initLanguage(); 
-        syncFromRange('atk');
-        syncFromRange('def');
-        syncFromRange('hp');
-    }
+  STATS.forEach(function (stat) { setStat(stat, state[stat], true); });
+  applyLanguageStrings();
+})();
 </script>
-
 </body>
 </html>

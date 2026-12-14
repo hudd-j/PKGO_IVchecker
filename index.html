@@ -217,18 +217,31 @@
     gap: clamp(6px, 2vw, 10px);
   }
   .copy-action-btn {
+    position: relative; overflow: hidden;
     flex: 0 1 auto; min-width: clamp(58px, 17vw, 72px); min-height: 46px;
     padding: 6px clamp(10px, 3.5vw, 18px); margin: 0; cursor: pointer;
     display: inline-flex; flex-direction: row; flex-wrap: nowrap;
     align-items: center; justify-content: center; gap: clamp(4px, 1.4vw, 6px);
-    background: var(--copy-bg); color: var(--copy-text);
+    /* The orange gradient tint lives on ::before below, not on the button
+       itself: a gradient cannot transition, so painting it on its own
+       layer lets the success state crossfade (gradient fades out while
+       the solid background-color fades in) instead of snapping. */
+    background-color: transparent; color: var(--copy-text);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--copy-border); border-radius: 999px;
     box-shadow: var(--copy-glow), var(--glass-highlight);
     font-size: clamp(12px, 3.6vw, 13.5px); font-weight: 800; line-height: 1.15; text-align: center;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease,
+                box-shadow 0.22s ease, transform 0.22s ease;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
+  .copy-action-btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--copy-bg); opacity: 1; pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  /* Icon and label stay above the tint layer. */
+  .copy-action-btn > svg, .copy-action-btn > span { position: relative; z-index: 1; }
   .copy-action-btn span { white-space: nowrap; }
   .copy-action--shiny {
     /* Scales down so icon + Chromatique stay on one line on a phone. */
@@ -239,17 +252,21 @@
     flex-shrink: 0; pointer-events: none;
   }
   @media (hover: hover) {
-    .copy-action-btn:hover { transform: translateY(-1px); background: var(--copy-hover-bg); }
+    .copy-action-btn:hover { transform: translateY(-1px); }
+    .copy-action-btn:hover::before { background: var(--copy-hover-bg); }
   }
   .copy-action-btn:active { transform: scale(0.97); }
   /* Single orange ring following the button radius. */
   .copy-action-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-color); }
   /* Brief success state on the pressed pill (icon swaps in place at the
-     same size, so no layout shift). */
+     same size, so no layout shift). The gradient tint fades out on
+     ::before while the solid active-glass background-color fades in on
+     the button, so the change crossfades instead of snapping. */
   .copy-action-btn.is-copied {
-    background: var(--pill-active-bg); color: var(--pill-active-text);
+    background-color: var(--pill-active-bg); color: var(--pill-active-text);
     border-color: transparent; box-shadow: var(--active-glass-shadow);
   }
+  .copy-action-btn.is-copied::before { opacity: 0; }
   .copy-action-btn.is-copied .copy-main-icon { display: none; }
   .copy-action-btn.is-copied .copy-check-icon { display: block; }
 
@@ -490,28 +507,54 @@
   .purify-total-hint { font-size: 11px; margin-top: 2px; }
   .purify-hundo { color: var(--accent-strong); font-weight: 800; margin-top: 6px; font-size: 12px; background: rgba(241,90,36,0.15); display: inline-block; padding: 4px 10px; border-radius: 8px; }
 
-  /* Modal */
+  /* Modal. The container is a non-scrolling shell capped to the overlay's
+     content box (100dvh minus the safe-area-aware overlay padding, with a
+     100vh fallback for engines without dvh); the header (close + title)
+     stays fixed at its top and only .modal-scroll scrolls. Previously the
+     whole container was the scroller with a dvh-only max-height, so on
+     phones — where the page itself is scroll-locked — a criteria list
+     taller than the screen could be clipped with no way to pan to the
+     rest, and the close button scrolled away with the content. */
   .modal-overlay {
     position: fixed; inset: 0;
     background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     z-index: 1000; display: flex; justify-content: center; align-items: center;
-    opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 16px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+             calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
+             calc(16px + env(safe-area-inset-left, 0px));
+    overscroll-behavior: contain;
   }
   .modal-overlay.active { opacity: 1; pointer-events: auto; }
   .modal-container {
     background: var(--card-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
     border: 1px solid var(--card-border); border-radius: 36px;
-    padding: 24px 22px 28px; width: 100%; max-width: 360px; max-height: calc(100dvh - 32px); overflow-y: auto;
+    padding: 0; width: 100%; max-width: 360px;
+    max-height: calc(100vh - 32px); max-height: 100%;
+    min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column;
     box-shadow: var(--glass-shadow), var(--glass-highlight);
     transform: translateY(20px) scale(0.95); transition: transform 0.35s cubic-bezier(0.25,0.8,0.25,1);
     position: relative; color: var(--text-main);
   }
   .modal-overlay.active .modal-container { transform: translateY(0) scale(1); }
+  .modal-header { position: relative; flex: 0 0 auto; padding: 24px 22px 0; }
+  .modal-scroll {
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 0 22px 28px;
+    border-radius: 0 0 36px 36px;
+  }
+  .modal-scroll:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent-color); }
   .modal-close-btn {
     position: absolute; top: 14px; left: 14px; width: 38px; height: 38px; border-radius: 50%;
     background: var(--pill-bg); border: 1px solid var(--card-border);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: var(--text-muted); transition: color 0.2s, transform 0.2s, background-color 0.2s; padding: 0;
+    touch-action: manipulation; z-index: 1;
   }
   .modal-close-btn:hover { color: var(--text-main); transform: scale(1.05); background: var(--card-bg); }
   .modal-close-btn:active { transform: scale(0.95); }
@@ -554,6 +597,134 @@
     .unified-badge { font-size: 10px; padding: 5px 8px; }
     .score-value { font-size: 30px; }
     .purify-pct { font-size: 38px; }
+  }
+
+  /* Mobile no-scroll: in portrait the whole card (Shadow form included,
+     the tallest state) fits the viewport, so the page neither scrolls
+     nor rubber-bands. This is not overflow:hidden over clipped content:
+     height-responsive tiers below compact the layout on shorter phones
+     until everything fits, stat numbers stay readable and the copy
+     pills stay at least 42px tall. Escape hatches keep nothing trapped:
+     very short viewports (landscape phones) may scroll again, and while
+     a stat field is focused (keyboard up) body.input-focused re-allows
+     scrolling until blur. Desktop (>=768px) is untouched. */
+  @media (max-width: 767px) {
+    html, body { overscroll-behavior: none; }
+    /* The criteria modal is the one thing that may pan on a phone: its
+       inner scroll area opts back in explicitly, while the page behind
+       stays locked (body.modal-open also covers landscape / keyboard
+       states where the page could otherwise scroll). */
+    .modal-scroll { overscroll-behavior: contain; touch-action: pan-y; }
+    body.modal-open, body.modal-open.input-focused { overflow: hidden; overscroll-behavior: none; }
+  }
+  @media (max-width: 767px) and (orientation: portrait) {
+    body {
+      height: 100vh; height: 100dvh;
+      min-height: 100vh; min-height: 100dvh;
+      overflow: hidden;
+    }
+    /* Constrained to the body content box, i.e. viewport height minus
+       the safe-area-aware body padding. */
+    .app-container { max-height: 100%; overflow: hidden; }
+    body.input-focused { height: auto; overflow-y: auto; }
+    body.input-focused .app-container { max-height: none; overflow: visible; }
+  }
+  /* Shorter phones (e.g. 375x667, 360x640 in Shadow form): compact in
+     steps. The ~26px gap below the purification panel is kept on taller
+     phones and only eased on the shortest tiers. */
+  @media (max-width: 767px) and (orientation: portrait) and (min-height: 561px) and (max-height: 740px) {
+    .app-container { padding: 20px clamp(14px, 4.5vw, 18px) 16px; }
+    .top-bar { margin-bottom: 10px; }
+    .hero-grid { margin-bottom: 18px; }
+    .massive-percent { font-size: clamp(46px, min(17vw, 8.5dvh), 64px); }
+    .pct-symbol { font-size: clamp(24px, min(8vw, 4dvh), 30px); }
+    .score-value { font-size: 32px; }
+    .unified-badge { margin-top: 8px; }
+    .sliders-wrapper { gap: 13px; margin-bottom: 10px; }
+    .form-selector { margin-bottom: 10px; }
+    .stat-header { margin-bottom: 7px; }
+    .slider-container { height: 28px; }
+    .hidden-range::-webkit-slider-runnable-track { height: 28px; }
+    .hidden-range::-moz-range-track { height: 28px; }
+    .hidden-range::-webkit-slider-thumb { margin-top: 2px; }
+    .slider-ui { top: 7px; }
+    .ruler { top: 0; }
+    .purify-hint.show { padding: 13px 18px; margin-top: 6px; margin-bottom: 12px; }
+    .purify-pct { font-size: 42px; }
+    .copy-actions { margin-top: 12px; }
+  }
+  @media (max-width: 767px) and (orientation: portrait) and (min-height: 561px) and (max-height: 680px) {
+    body {
+      padding: 10px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    }
+    .app-container { padding: 16px clamp(12px, 4vw, 16px) 14px; border-radius: 30px; }
+    .top-bar { margin-bottom: 8px; }
+    .hero-grid { margin-bottom: 14px; }
+    .massive-percent { font-size: clamp(42px, min(15.5vw, 8dvh), 56px); }
+    .pct-symbol { font-size: clamp(22px, min(7.5vw, 3.6dvh), 27px); }
+    .score-value { font-size: 30px; }
+    .score-max { font-size: 16px; }
+    .unified-badge { min-height: 24px; padding: 4px 10px; margin-top: 6px; }
+    .sliders-wrapper { gap: 10px; margin-bottom: 8px; }
+    .form-selector { margin-bottom: 8px; }
+    .form-selector label { min-height: 40px; }
+    .stat-header { margin-bottom: 5px; }
+    .stat-val-input { min-height: 28px; }
+    .slider-container { height: 25px; }
+    .hidden-range::-webkit-slider-runnable-track { height: 25px; }
+    .hidden-range::-moz-range-track { height: 25px; }
+    .hidden-range::-webkit-slider-thumb { margin-top: 0.5px; }
+    .slider-ui { top: 5px; }
+    .ruler { top: -1px; }
+    .purify-hint.show { padding: 10px 16px; margin-top: 4px; margin-bottom: 8px; }
+    .purify-pct { font-size: 36px; }
+    .purify-pct-symbol { font-size: 17px; }
+    .purify-hundo { margin-top: 4px; padding: 3px 8px; }
+    .copy-actions { margin-top: 8px; }
+    .copy-action-btn { min-height: 44px; }
+  }
+  @media (max-width: 767px) and (orientation: portrait) and (min-height: 561px) and (max-height: 620px) {
+    body {
+      padding: 8px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    }
+    .app-container { padding: 14px clamp(12px, 4vw, 16px) 12px; }
+    .top-bar { margin-bottom: 6px; }
+    .brand { min-width: 34px; min-height: 34px; }
+    .brand svg { width: 32px; height: 32px; }
+    .icon-btn, .icon-btn-wrapper { width: 34px; height: 34px; }
+    .hero-grid { margin-bottom: 10px; }
+    .massive-percent { font-size: clamp(38px, min(14vw, 7.5dvh), 50px); }
+    .pct-symbol { font-size: clamp(20px, min(7vw, 3.4dvh), 24px); }
+    .score-value { font-size: 27px; }
+    .unified-badge { min-height: 22px; margin-top: 5px; }
+    .sliders-wrapper { gap: 8px; margin-bottom: 6px; }
+    .form-selector { margin-bottom: 6px; }
+    .form-selector label { min-height: 36px; }
+    .stat-name { font-size: 13px; }
+    .stat-header { margin-bottom: 4px; }
+    .stat-val-input { font-size: 18px; min-height: 26px; }
+    .slider-container { height: 23px; }
+    .hidden-range::-webkit-slider-runnable-track { height: 23px; }
+    .hidden-range::-moz-range-track { height: 23px; }
+    .hidden-range::-webkit-slider-thumb { margin-top: -0.5px; }
+    .slider-ui { top: 4px; }
+    .ruler { top: -2px; }
+    .purify-hint.show { padding: 8px 14px; margin-top: 3px; margin-bottom: 6px; }
+    .purify-pct { font-size: 32px; }
+    .purify-stats { font-size: 13px; }
+    .copy-actions { margin-top: 6px; }
+    .copy-action-btn { min-height: 42px; }
+  }
+  /* Escape hatch: landscape phones / very short viewports may scroll. */
+  @media (max-width: 767px) and (max-height: 560px) {
+    body {
+      height: auto;
+      min-height: 100vh; min-height: 100dvh;
+      overflow-y: auto;
+    }
+    .app-container { max-height: none; overflow: visible; }
   }
 
   /* Desktop: two balanced columns in the same overall footprint (fluid
@@ -915,7 +1086,7 @@
           </svg>
           <span id="copy-btn-label">Copy</span>
         </button>
-        <button type="button" class="copy-action-btn" id="copy-sp-btn" data-copy="sp" aria-label="Copy IV with SP suffix">
+        <button type="button" class="copy-action-btn" id="copy-sp-btn" data-copy="sp" aria-label="Copy IV marked special/holiday-limited (SP suffix)">
           <svg class="copy-main-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
           </svg>
@@ -945,15 +1116,18 @@
 <!-- Rating criteria modal -->
 <div id="info-modal" class="modal-overlay" aria-hidden="true">
   <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="m-title">
-    <button type="button" class="modal-close-btn" id="modal-close" aria-label="Close">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </button>
+    <div class="modal-header">
+      <button type="button" class="modal-close-btn" id="modal-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
 
-    <h2 class="modal-title" id="m-title">Rating Criteria</h2>
+      <h2 class="modal-title" id="m-title">Rating Criteria</h2>
+    </div>
 
+    <div class="modal-scroll" id="modal-scroll" tabindex="0">
     <div class="criteria-list">
       <div class="criteria-row">
         <span class="unified-badge status-badge perfect modal-badge" id="m-hundo-badge">PERFECT IV</span>
@@ -989,6 +1163,7 @@
       </div>
     </div>
     <p class="criteria-note" id="m-note"></p>
+    </div>
   </div>
 </div>
 
@@ -1034,7 +1209,7 @@
       mDescHigh: "Total \u2265 40, but Attack too low for Master League / raids \u2014 keep for collection or other uses",
       mDescNone: "Does not meet the criteria above",
       mNote: "Rough guide from IVs alone. Species, moves, level and \u2014 in capped leagues \u2014 stat product/CP cap decide the real rank; a species that maxes below the CP cap may prefer 15/15/15, and breakpoints/CMP matter. A Shadow\u2019s raid damage bonus can make a lower-IV Shadow useful despite its label.",
-      copyBtn: "Copy", shinyBtn: "Shiny", copySpLabel: "Copy IV with SP suffix", copyShinyLabel: "Copy IV marked shiny (SHNY suffix)" },
+      copyBtn: "Copy", shinyBtn: "Shiny", copySpLabel: "Copy IV marked special/holiday-limited (SP suffix)", copyShinyLabel: "Copy IV marked shiny (SHNY suffix)", copyShadowLabel: "Copy IV marked Shadow (SD suffix)", copyShadowSpLabel: "Copy IV marked Shadow and special/holiday-limited (SDSP suffix)", copyShadowShinyLabel: "Copy IV marked Shadow and shiny (SDSH suffix)" },
     'zh-HK': { pvpGLUL: "超級／高級聯盟潛力", pvpMLTop: "大師聯盟／團體戰 · 頂級", pvpMLUsable: "大師聯盟／團體戰 · 可用", pvpRaid: "團體戰 · 可用", pvpHigh: "高 IV／收藏", pvpNone: "一般體質",
       mDescExc: "總數值 41–44（91–98%）— 只代表整體 IV 質素，本身不代表適合大師聯盟",
       mDescGLUL: "攻擊 ≤5、防禦及 HP ≥12 — 有 CP 上限嘅聯盟通常以低攻高防血換取較高 stat product",
@@ -1044,7 +1219,7 @@
       mDescHigh: "總數值 ≥40，但攻擊太低，未適合大師聯盟／團體戰 — 可作收藏或其他用途",
       mDescNone: "未達上述標準",
       mNote: "標籤只按 IV 粗略判斷。實際排名視乎物種、招式、等級，以及有 CP 上限聯盟嘅 stat product／CP 上限；最高 CP 低過上限嘅物種可能以 15/15/15 最好，亦要考慮 breakpoints／CMP。暗影嘅團體戰傷害加成亦可令較低 IV 嘅暗影寶可夢仍然有用。",
-      copyBtn: "複製", shinyBtn: "閃光", copySpLabel: "複製 IV 加「 SP」", copyShinyLabel: "複製 IV 加「 閃」" },
+      copyBtn: "複製", shinyBtn: "閃光", copySpLabel: "複製 IV，標記特殊／節日限定（「 SP」後綴）", copyShinyLabel: "複製 IV 加「 閃」", copyShadowLabel: "複製 IV，標記暗影（「 影」後綴）", copyShadowSpLabel: "複製 IV，標記暗影及特殊／節日限定（「 影 SP」後綴）", copyShadowShinyLabel: "複製 IV，標記暗影及閃光（「 影 閃」後綴）" },
     'zh-CN': { pvpGLUL: "超级／高级联盟潜力", pvpMLTop: "大师联盟／团体战 · 顶级", pvpMLUsable: "大师联盟／团体战 · 可用", pvpRaid: "团体战 · 可用", pvpHigh: "高 IV／收藏", pvpNone: "一般体质",
       mDescExc: "总数值 41–44（91–98%）— 只代表整体 IV 质素，本身不代表适合大师联盟",
       mDescGLUL: "攻击 ≤5、防御及 HP ≥12 — 有 CP 上限的联盟通常以低攻高防血换取较高 stat product",
@@ -1054,7 +1229,7 @@
       mDescHigh: "总数值 ≥40，但攻击太低，未适合大师联盟／团体战 — 可作收藏或其他用途",
       mDescNone: "未达上述标准",
       mNote: "标签只按 IV 粗略判断。实际排名取决于物种、招式、等级，以及有 CP 上限联盟的 stat product／CP 上限；最高 CP 低于上限的物种可能以 15/15/15 最好，也要考虑 breakpoints／CMP。暗影的团体战伤害加成也可令较低 IV 的暗影宝可梦仍然有用。",
-      copyBtn: "复制", shinyBtn: "闪光", copySpLabel: "复制 IV 加「 SP」", copyShinyLabel: "复制 IV 加「 闪」" },
+      copyBtn: "复制", shinyBtn: "闪光", copySpLabel: "复制 IV，标记特殊／节日限定（「 SP」后缀）", copyShinyLabel: "复制 IV 加「 闪」", copyShadowLabel: "复制 IV，标记暗影（「 影」后缀）", copyShadowSpLabel: "复制 IV，标记暗影及特殊／节日限定（「 影 SP」后缀）", copyShadowShinyLabel: "复制 IV，标记暗影及闪光（「 影 闪」后缀）" },
     'ja': { pvpGLUL: "スーパー／ハイパー候補", pvpMLTop: "マスター／レイド・最上級", pvpMLUsable: "マスター／レイド・使用可", pvpRaid: "レイド・使用可", pvpHigh: "高個体値／コレクション", pvpNone: "通常個体",
       mDescExc: "合計 41–44（91–98%）— 個体値全体の質のみで、マスター向きとは限りません",
       mDescGLUL: "攻撃 ≤5、防御 ≥12、HP ≥12 — CP上限のあるリーグでは低攻撃・高防御/HPがステータス積で有利なことが多い",
@@ -1064,7 +1239,7 @@
       mDescHigh: "合計 ≥40 だが攻撃が低くマスター／レイド向きではない — コレクション等に",
       mDescNone: "上記の基準を満たしていません",
       mNote: "個体値だけによる大まかな目安です。実際の順位は種類・技・レベルと、CP上限リーグではステータス積/CP上限で決まります。最大CPが上限未満の種類は15/15/15が最適な場合もあり、ブレークポイント/CMPも重要です。シャドウのレイド火力ボーナスにより、個体値が低めでも有用な場合があります。",
-      copyBtn: "コピー", shinyBtn: "色違い", copySpLabel: "「 SP」付きでIVをコピー", copyShinyLabel: "「 色違い」付きでIVをコピー" },
+      copyBtn: "コピー", shinyBtn: "色違い", copySpLabel: "特別／イベント限定（「 SP」）付きでIVをコピー", copyShinyLabel: "「 色違い」付きでIVをコピー", copyShadowLabel: "シャドウ（「 影」）付きでIVをコピー", copyShadowSpLabel: "シャドウ・特別／イベント限定（「 影 SP」）付きでIVをコピー", copyShadowShinyLabel: "シャドウ・色違い（「 影色違い」）付きでIVをコピー" },
     'ko': { pvpGLUL: "슈퍼/하이퍼 리그 잠재력", pvpMLTop: "마스터 리그/레이드 · 최상급", pvpMLUsable: "마스터 리그/레이드 · 사용 가능", pvpRaid: "레이드 · 사용 가능", pvpHigh: "높은 개체값/소장용", pvpNone: "일반 개체",
       mDescExc: "총합 41–44(91–98%) — 전체 개체값 품질일 뿐, 마스터 리그 적합성을 뜻하지는 않음",
       mDescGLUL: "공격 ≤5, 방어 ≥12, HP ≥12 — CP 상한 리그에서는 낮은 공격·높은 방어/HP가 스탯 프로덕트에 유리한 경우가 많음",
@@ -1074,7 +1249,7 @@
       mDescHigh: "총합 ≥40이지만 공격이 낮아 마스터 리그/레이드에는 부적합 — 소장 등 다른 용도",
       mDescNone: "위 기준을 충족하지 않음",
       mNote: "개체값만으로 본 대략적인 기준입니다. 실제 순위는 포켓몬 종류·기술·레벨과 CP 상한 리그의 스탯 프로덕트/CP 상한으로 결정됩니다. 최대 CP가 상한보다 낮은 종류는 15/15/15가 최적일 수 있고 브레이크포인트/CMP도 중요합니다. 그림자 포켓몬은 레이드 데미지 보너스로 개체값이 낮아도 유용할 수 있습니다.",
-      copyBtn: "복사", shinyBtn: "이로치", copySpLabel: "' SP'를 붙여 개체값 복사", copyShinyLabel: "' 이로치'를 붙여 개체값 복사" },
+      copyBtn: "복사", shinyBtn: "이로치", copySpLabel: "특별/이벤트 한정(' SP') 표시로 개체값 복사", copyShinyLabel: "' 이로치'를 붙여 개체값 복사", copyShadowLabel: "그림자(' 그림자') 표시로 개체값 복사", copyShadowSpLabel: "그림자·특별/이벤트 한정(' 그림SP') 표시로 개체값 복사", copyShadowShinyLabel: "그림자·이로치(' 影이로치') 표시로 개체값 복사" },
     'es': { pvpGLUL: "Potencial Liga Super/Ultra", pvpMLTop: "Liga Master/Incursión · Élite", pvpMLUsable: "Liga Master/Incursión · Usable", pvpRaid: "Incursión · Usable", pvpHigh: "IV altos / colección", pvpNone: "IVs Normales",
       mDescExc: "Total 41–44 (91–98%): solo calidad general de IV; no implica idoneidad para la Liga Master",
       mDescGLUL: "Atq ≤ 5, Def ≥ 12, PS ≥ 12: en ligas con límite de PC suele favorecer un Atq bajo con Def/PS altos por el producto de estadísticas",
@@ -1084,7 +1259,7 @@
       mDescHigh: "Total ≥ 40, pero Ataque demasiado bajo para Liga Master/incursiones: colección u otros usos",
       mDescNone: "No cumple los criterios anteriores",
       mNote: "Guía aproximada solo por IV. La especie, los movimientos, el nivel y, en ligas con límite, el producto de estadísticas/límite de PC deciden el rango real; una especie cuyo PC máximo queda bajo el límite puede preferir 15/15/15, y importan los breakpoints/CMP. El bonus de daño en incursiones de un Oscuro puede hacerlo útil pese a IV más bajos.",
-      copyBtn: "Copiar", shinyBtn: "Variocolor", copySpLabel: "Copiar IV con sufijo SP", copyShinyLabel: "Copiar IV como variocolor (sufijo SHNY)" },
+      copyBtn: "Copiar", shinyBtn: "Variocolor", copySpLabel: "Copiar IV marcado especial/de evento (sufijo SP)", copyShinyLabel: "Copiar IV como variocolor (sufijo SHNY)", copyShadowLabel: "Copiar IV marcado Oscuro (sufijo SD)", copyShadowSpLabel: "Copiar IV marcado Oscuro y especial/de evento (sufijo SDSP)", copyShadowShinyLabel: "Copiar IV marcado Oscuro y variocolor (sufijo SDSH)" },
     'fr': { pvpGLUL: "Potentiel Ligue Super/Hyper", pvpMLTop: "Ligue Master/Raid · Top", pvpMLUsable: "Ligue Master/Raid · Utilisable", pvpRaid: "Raid · Utilisable", pvpHigh: "IV élevés / collection", pvpNone: "IV Normaux",
       mDescExc: "Total 41–44 (91–98 %) : qualité globale des IV seulement, sans garantir la Ligue Master",
       mDescGLUL: "Att ≤ 5, Déf ≥ 12, PV ≥ 12 : en ligues plafonnées, une Att basse avec Déf/PV élevés favorise souvent le produit de stats",
@@ -1094,7 +1269,7 @@
       mDescHigh: "Total ≥ 40, mais Attaque trop basse pour la Ligue Master/les raids : collection ou autre usage",
       mDescNone: "Ne répond pas aux critères ci-dessus",
       mNote: "Guide approximatif d'après les seuls IV. L'espèce, les attaques, le niveau et, en ligues plafonnées, le produit de stats/plafond de PC décident du vrai rang ; une espèce dont le PC max reste sous le plafond peut préférer 15/15/15, et les breakpoints/CMP comptent. Le bonus de dégâts en raid d'un Obscur peut le rendre utile malgré des IV plus bas.",
-      copyBtn: "Copier", shinyBtn: "Chromatique", copySpLabel: "Copier les IV avec le suffixe SP", copyShinyLabel: "Copier les IV en chromatique (suffixe SHNY)" }
+      copyBtn: "Copier", shinyBtn: "Chromatique", copySpLabel: "Copier les IV marqués spécial/événement (suffixe SP)", copyShinyLabel: "Copier les IV en chromatique (suffixe SHNY)", copyShadowLabel: "Copier les IV marqués Obscur (suffixe SD)", copyShadowSpLabel: "Copier les IV marqués Obscur et spécial/événement (suffixe SDSP)", copyShadowShinyLabel: "Copier les IV marqués Obscur et chromatique (suffixe SDSH)" }
   };
   Object.keys(extraStrings).forEach(function (lang) {
     var target = langDict[lang];
@@ -1177,9 +1352,7 @@
     $('m-note').textContent = s.mNote;
     $('copy-btn-label').textContent = s.copyBtn;
     $('shiny-btn-label').textContent = s.shinyBtn;
-    $('copy-btn').setAttribute('aria-label', s.copyLabel);
-    $('copy-sp-btn').setAttribute('aria-label', s.copySpLabel);
-    $('copy-shiny-btn').setAttribute('aria-label', s.copyShinyLabel);
+    updateCopyLabels(); /* form-aware: Normal vs Shadow wording */
     $('theme-select').setAttribute('aria-label', s.themeLabel);
     $('lang-select').setAttribute('aria-label', s.langLabel);
     $('brand-btn').setAttribute('aria-label', s.pogoLabel);
@@ -1217,6 +1390,8 @@
     var modal = $('info-modal');
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    $('modal-scroll').scrollTop = 0;
     $('modal-close').focus();
   }
   function closeModal() {
@@ -1224,12 +1399,19 @@
     if (!modal.classList.contains('active')) return;
     modal.classList.remove('active');
     modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     lastFocused = null;
   }
   $('info-modal').addEventListener('click', function (e) {
     if (e.target === e.currentTarget) closeModal();
   });
+  /* Dragging on the dimmed backdrop must not rubber-band the locked page
+     behind it (iOS Safari); drags inside .modal-scroll are untouched, so
+     the criteria list itself pans normally. */
+  $('info-modal').addEventListener('touchmove', function (e) {
+    if (e.target === e.currentTarget) e.preventDefault();
+  }, { passive: false });
   $('modal-close').addEventListener('click', closeModal);
   document.addEventListener('keydown', function (e) {
     var modal = $('info-modal');
@@ -1259,7 +1441,11 @@
   });
   window.addEventListener('pagehide', cancelPogoTimer);
   $('brand-btn').addEventListener('click', function () {
-    var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    /* iPadOS 13+ Safari reports a desktop macOS user agent; touch points
+       give it away, so iPads still count as mobile for the app launch. */
+    var isIPadOS = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+      (navigator.userAgentData && navigator.userAgentData.platform === 'macOS' && navigator.maxTouchPoints > 1);
+    var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || isIPadOS;
     if (!isMobile) { showToast(t().pogoFailed); return; }
     cancelPogoTimer();
     pogoTimer = setTimeout(function () {
@@ -1297,21 +1483,68 @@
     document.body.removeChild(ta);
     return ok;
   }
+  function isShadowForm() {
+    var formEl = document.querySelector('input[name="form"]:checked');
+    return !!(formEl && formEl.value === 'shadow');
+  }
   function copySuffix(kind) {
-    /* Every suffix is preceded by one space after the circled stat digits.
-       Base is at most 7 chars ("100 \u24EF\u24EF\u24EF"), so each result stays within
-       Pok\u00E9mon GO's 12-character nickname limit:
-       " SP" = 10, " \u9583" / " \u95EA" (zh) = 9, " \u8272\u9055\u3044" / " \uC774\uB85C\uCE58" = 11,
-       " SHNY" (SHINY abbreviated, en/es/fr) = exactly 12. */
-    if (kind === 'sp') return ' SP';
-    if (kind === 'shiny') {
-      if (currentLang === 'zh-HK') return ' \u9583';
-      if (currentLang === 'zh-CN') return ' \u95EA';
-      if (currentLang === 'ja') return ' \u8272\u9055\u3044';
-      if (currentLang === 'ko') return ' \uC774\uB85C\uCE58';
-      return ' SHNY';
+    /* Nickname suffix system. SP = special / holiday-limited, independent
+       of form, so it combines with Shadow. Every Shadow nickname contains
+       the same searchable token per language, so one in-game search finds
+       them all: en/es/fr use SD (ShaDow) alongside SP (special) and SH
+       (shiny) -- search SD for Shadow, SP for special, SH for shiny;
+       zh/ja always contain \u5F71 (Japanese base is \u5F71, not \u30B7\u30E3\u30C9\u30A6, so it
+       matches its SP/Shiny combos); ko always contains \uADF8\uB9BC.
+       Every suffix is preceded by one space after the circled stat digits
+       and the base is at most 7 chars ("100 \u24EF\u24EF\u24EF"), so all Normal and
+       Shadow combinations stay within Pok\u00E9mon GO's 12-char nickname limit:
+       Normal: "" = 7, " SP" = 10, shiny " \u9583"/" \u95EA" = 9,
+         " \u8272\u9055\u3044"/" \uC774\uB85C\uCE58" = 11, " SHNY" = exactly 12.
+       Shadow: base " \u5F71" = 9, " \uADF8\uB9BC\uC790" = 11, " SD" = 10;
+         SP " \u5F71 SP" / " \uADF8\uB9BCSP" / " SDSP" = 12;
+         shiny " \u5F71 \u9583" / " \u5F71 \u95EA" = 11,
+         " \u5F71\u8272\u9055\u3044" / " \u5F71\uC774\uB85C\uCE58" / " SDSH" = 12. */
+    var shadow = isShadowForm();
+    if (!shadow) {
+      if (kind === 'sp') return ' SP';
+      if (kind === 'shiny') {
+        if (currentLang === 'zh-HK') return ' \u9583';
+        if (currentLang === 'zh-CN') return ' \u95EA';
+        if (currentLang === 'ja') return ' \u8272\u9055\u3044';
+        if (currentLang === 'ko') return ' \uC774\uB85C\uCE58';
+        return ' SHNY';
+      }
+      return '';
     }
-    return '';
+    if (kind === 'sp') {
+      if (currentLang === 'ko') return ' \uADF8\uB9BCSP';
+      if (currentLang === 'zh-HK' || currentLang === 'zh-CN' || currentLang === 'ja') return ' \u5F71 SP';
+      return ' SDSP';
+    }
+    if (kind === 'shiny') {
+      if (currentLang === 'zh-HK') return ' \u5F71 \u9583';
+      if (currentLang === 'zh-CN') return ' \u5F71 \u95EA';
+      if (currentLang === 'ja') return ' \u5F71\u8272\u9055\u3044';
+      if (currentLang === 'ko') return ' \u5F71\uC774\uB85C\uCE58';
+      return ' SDSH';
+    }
+    if (currentLang === 'ko') return ' \uADF8\uB9BC\uC790';
+    if (currentLang === 'zh-HK' || currentLang === 'zh-CN' || currentLang === 'ja') return ' \u5F71';
+    return ' SD';
+  }
+  /* Copy-button aria-labels follow the current form and language, so a
+     screen reader announces the suffix that will actually be copied.
+     Called from applyLanguageStrings and from calculateIV (which the
+     form radios trigger on change). */
+  function updateCopyLabels() {
+    var s = t();
+    var shadow = isShadowForm();
+    $('copy-btn').setAttribute('aria-label',
+      shadow ? (s.copyShadowLabel || s.copyLabel) : s.copyLabel);
+    $('copy-sp-btn').setAttribute('aria-label',
+      shadow ? (s.copyShadowSpLabel || s.copySpLabel) : s.copySpLabel);
+    $('copy-shiny-btn').setAttribute('aria-label',
+      shadow ? (s.copyShadowShinyLabel || s.copyShinyLabel) : s.copyShinyLabel);
   }
   function showCopySuccess(text, btn) {
     var buttons = document.querySelectorAll('.copy-action-btn');
@@ -1451,6 +1684,23 @@
     });
   });
 
+  /* While a stat number field is focused (on-screen keyboard up), the
+     locked portrait layout temporarily allows scrolling so the field is
+     never trapped under the keyboard; blur restores the lock. Moving
+     between stat fields keeps the class (relatedTarget check). */
+  document.addEventListener('focusin', function (e) {
+    if (e.target.classList && e.target.classList.contains('stat-val-input')) {
+      document.body.classList.add('input-focused');
+    }
+  });
+  document.addEventListener('focusout', function (e) {
+    if (e.target.classList && e.target.classList.contains('stat-val-input') &&
+        !(e.relatedTarget && e.relatedTarget.classList &&
+          e.relatedTarget.classList.contains('stat-val-input'))) {
+      document.body.classList.remove('input-focused');
+    }
+  });
+
   var formRadios = document.querySelectorAll('input[name="form"]');
   for (var r = 0; r < formRadios.length; r++) {
     formRadios[r].addEventListener('change', calculateIV);
@@ -1579,6 +1829,7 @@
       hint.classList.remove('show');
     }
     syncNumberPad();
+    updateCopyLabels();
   }
 
   /* ---------- Selectors ---------- */

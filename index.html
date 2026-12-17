@@ -122,13 +122,20 @@
 
   * { box-sizing: border-box; }
   body {
+    /* The host shell may inject --bottom-padding for its bottom bar.
+       Cap its contribution at 96px (a real tab/nav bar plus safe area):
+       a stale or oversized value left over on entry must not shove the
+       centred card up the screen and leave the bottom empty. Genuine
+       insets up to 96px are honoured in full, here and for the toast /
+       modal below, which inherit this capped value. */
+    --host-bottom-inset: min(var(--bottom-padding, 0px), 96px);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
     background-color: var(--bg-color); color: var(--text-main);
     display: flex; justify-content: center; align-items: center;
     min-height: 100vh; min-height: 100dvh;
     margin: 0; transition: background-color 0.5s ease;
     padding: 15px;
-    padding-bottom: max(15px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    padding-bottom: max(15px, env(safe-area-inset-bottom, 0px), var(--host-bottom-inset));
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
@@ -271,7 +278,7 @@
   .copy-action-btn.is-copied .copy-check-icon { display: block; }
 
   .toast {
-    position: fixed; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    position: fixed; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--host-bottom-inset, 0px)));
     left: 50%; transform: translateX(-50%) translateY(20px);
     background: var(--pill-active-bg); color: var(--pill-active-text);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -521,7 +528,7 @@
     z-index: 1000; display: flex; justify-content: center; align-items: center;
     opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
     padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
-             calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
+             calc(16px + max(env(safe-area-inset-bottom, 0px), var(--host-bottom-inset, 0px)))
              calc(16px + env(safe-area-inset-left, 0px));
     overscroll-behavior: contain;
   }
@@ -622,8 +629,17 @@
   }
   @media (max-width: 767px) and (orientation: portrait) {
     body {
-      height: 100vh; height: 100dvh;
-      min-height: 100vh; min-height: 100dvh;
+      /* --app-height is synced to visualViewport.height by script once
+         the iOS toolbar / host shell settles on entry; 100dvh alone can
+         be measured against a not-yet-settled viewport, leaving the
+         card centred in the wrong height. --pad-top is likewise set by
+         script so the card centres in the full height and only shifts
+         up by as much as clearing a genuine bottom bar requires (see
+         syncViewportLayout); the fallback keeps the old padding if the
+         script has not run yet. */
+      height: 100vh; height: var(--app-height, 100dvh);
+      min-height: 100vh; min-height: var(--app-height, 100dvh);
+      padding-top: var(--pad-top, 15px);
       overflow: hidden;
     }
     /* Constrained to the body content box, i.e. viewport height minus
@@ -659,7 +675,8 @@
   @media (max-width: 767px) and (orientation: portrait) and (min-height: 561px) and (max-height: 680px) {
     body {
       padding: 10px;
-      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      padding-top: var(--pad-top, 10px);
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--host-bottom-inset));
     }
     .app-container { padding: 16px clamp(12px, 4vw, 16px) 14px; border-radius: 30px; }
     .top-bar { margin-bottom: 8px; }
@@ -690,7 +707,8 @@
   @media (max-width: 767px) and (orientation: portrait) and (min-height: 561px) and (max-height: 620px) {
     body {
       padding: 8px;
-      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      padding-top: var(--pad-top, 8px);
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px), var(--host-bottom-inset));
     }
     .app-container { padding: 14px clamp(12px, 4vw, 16px) 12px; }
     .top-bar { margin-bottom: 6px; }
@@ -1819,6 +1837,126 @@
     applyLanguageStrings();
   });
 
+  /* ---------- Entry centring / viewport sync ----------
+     Intermittently on entry (iPhone, portrait) the card sat shifted up
+     with the bottom of the screen empty. Two entry-time values can be
+     wrong before the shell settles: the host's --bottom-padding (a
+     stale/oversized inset fed straight into the flex-centring padding
+     pushes the card up by half the excess) and 100dvh (measured before
+     the iOS toolbar / viewport settles, so the card centres in a
+     shorter box than the one on screen). The CSS caps the inset at
+     96px; this sync handles the rest:
+       - body height follows visualViewport.height (--app-height), and
+         any entry scroll offset is reset, on load / pageshow / resize /
+         orientationchange / visualViewport resize;
+       - --pad-top mirrors the bottom padding so the card centres in
+         the full height, shifting up only by the amount needed for its
+         bottom edge (and the copy pills) to clear a genuine bottom
+         bar — with the usual slack in Normal form that shift is zero,
+         so a stale inset no longer moves the card at all.
+     It re-runs when the host rewrites --bottom-padding after load
+     (MutationObserver) and when the card's own height changes (form
+     switch, language), and stands down while a stat field is focused
+     (keyboard up, scrolling temporarily allowed) or pinch-zoomed. */
+  var syncQueued = false;
+  var lastBottomPadding = null;
+  function isLockedPortrait() {
+    return !!(window.matchMedia &&
+      window.matchMedia('(max-width: 767px) and (orientation: portrait) and (min-height: 561px)').matches);
+  }
+  function syncViewportLayout() {
+    syncQueued = false;
+    var body = document.body;
+    if (!isLockedPortrait()) {
+      body.style.removeProperty('--pad-top');
+      document.documentElement.style.removeProperty('--app-height');
+      return;
+    }
+    if (body.classList.contains('input-focused')) return;
+    var vv = window.visualViewport;
+    if (vv && vv.scale && vv.scale > 1.01) return;
+    /* A visual viewport far shorter than the layout viewport is the
+       on-screen keyboard, not toolbar settling: leave the height
+       alone until it closes (the focusout / resize syncs then run). */
+    if (vv && vv.height && window.innerHeight - vv.height > 160) return;
+    var height = (vv && vv.height)
+      ? Math.min(vv.height, window.innerHeight || vv.height)
+      : window.innerHeight;
+    if (!height) return;
+    var heightValue = Math.round(height) + 'px';
+    if (document.documentElement.style.getPropertyValue('--app-height') !== heightValue) {
+      document.documentElement.style.setProperty('--app-height', heightValue);
+    }
+    if (window.scrollY) window.scrollTo(0, 0);
+    var card = document.querySelector('.app-container');
+    if (!card) return;
+    /* Computed bottom padding already includes the capped host inset
+       and the safe area, so it is the clearance the card bottom needs
+       above any host bar, plus a small breathing margin. */
+    var padBottom = parseFloat(window.getComputedStyle(body).paddingBottom) || 15;
+    var centredGap = (height - card.offsetHeight) / 2;
+    var requiredGap = padBottom > 20 ? padBottom + 10 : padBottom;
+    var shift = requiredGap - centredGap;
+    var maxShift = Math.max(0, centredGap - 8);
+    if (shift < 0) shift = 0;
+    if (shift > maxShift) shift = maxShift;
+    var padTopValue = (Math.round(Math.max(0, padBottom - 2 * shift) * 10) / 10) + 'px';
+    if (body.style.getPropertyValue('--pad-top') !== padTopValue) {
+      body.style.setProperty('--pad-top', padTopValue);
+    }
+  }
+  function queueViewportSync() {
+    if (syncQueued) return;
+    syncQueued = true;
+    if (window.requestAnimationFrame) window.requestAnimationFrame(syncViewportLayout);
+    /* Fallback in case rAF is throttled while the shell is still
+       presenting the page on entry; the sync is idempotent. */
+    setTimeout(syncViewportLayout, 80);
+  }
+  window.addEventListener('resize', queueViewportSync);
+  window.addEventListener('orientationchange', function () {
+    queueViewportSync();
+    setTimeout(syncViewportLayout, 350);
+  });
+  window.addEventListener('pageshow', function () {
+    syncViewportLayout();
+    queueViewportSync();
+    setTimeout(syncViewportLayout, 350);
+  });
+  window.addEventListener('load', function () {
+    syncViewportLayout();
+    setTimeout(syncViewportLayout, 350);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', queueViewportSync);
+  }
+  /* Keyboard closing after a stat field blurs: resync once the visual
+     viewport has grown back. */
+  document.addEventListener('focusout', function () {
+    setTimeout(syncViewportLayout, 60);
+    setTimeout(syncViewportLayout, 400);
+  });
+  (function watchLayoutInputs() {
+    var card = document.querySelector('.app-container');
+    if (card && window.ResizeObserver) {
+      new ResizeObserver(queueViewportSync).observe(card);
+    }
+    if (window.MutationObserver) {
+      lastBottomPadding = window.getComputedStyle(document.body)
+        .getPropertyValue('--bottom-padding');
+      var observer = new MutationObserver(function () {
+        var current = window.getComputedStyle(document.body)
+          .getPropertyValue('--bottom-padding');
+        if (current !== lastBottomPadding) {
+          lastBottomPadding = current;
+          queueViewportSync();
+        }
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+      observer.observe(document.body, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+  })();
+
   /* ---------- Init: script sits at the end of body, so the DOM is ready;
      no waiting on window load / icon resources. ---------- */
   var savedTheme = window.__ivThemePref || storageGet('ivCheckTheme') || 'auto';
@@ -1831,6 +1969,10 @@
 
   STATS.forEach(function (stat) { setStat(stat, state[stat], true); });
   applyLanguageStrings();
+  syncViewportLayout();
+  queueViewportSync();
+  setTimeout(syncViewportLayout, 350);
+  setTimeout(syncViewportLayout, 1200);
 })();
 </script>
 </body>
